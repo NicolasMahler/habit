@@ -1,12 +1,15 @@
-// Up next: chores sorted by how far through their own rhythm they are. Spec §6–7.
+// Up next: a strip of habits, then chores sorted by how far through their own rhythm they are.
+// Spec §6–7; habits strip: specs/2026-12-02-habits-on-up-next-design.md.
 import { html } from '../../vendor/preact-htm.js';
 import { useData } from '../data/store.js';
 import { upNext, isReady, timeText } from '../core/rhythm.js';
 import { Header, Chips, RhythmBar, Tick, Empty, todayEyebrow } from './components.js';
 import { useDone } from './all.js';
 import { tapGuard } from '../core/nav.js';
+import { upNextHabits, chipTagIds, habitIcon } from '../core/habits.js';
+import { counts } from '../core/counts.js';
 
-// Shared by every list of chore rows: one tick per 400ms (see tapGuard).
+// Shared by every chore tick and habit tile: one tap per 400ms (see tapGuard).
 const tickOk = tapGuard(400);
 
 // One chore row: name, time text, bar (when it has a rhythm), round tick. Shared with the habit page.
@@ -22,15 +25,31 @@ export function ChoreRow({ entry, nav, now }) {
   </div>`;
 }
 
+// Habits strip: scrolls sideways only. Icon = +1, name = the habit's page. All-time count only.
+function HabitStrip({ habits, nav, now }) {
+  const { logs } = useData();
+  const done = useDone();
+  return html`<div class="lbl">Habits</div>
+    <div class="hstrip">
+      ${habits.map(h => html`<div class="htile" key=${h.id}>
+        <button class="ic" aria-label=${`+1 ${h.name}`} onClick=${() => tickOk() && done(h.id)}>${habitIcon(h)}<span class="badge" aria-hidden="true">+</span></button>
+        <button class="nm" onClick=${() => nav.open('habit', h.id)}><b>${h.name}</b><small><em>${counts(h.id, logs, now).all}</em> all-time</small></button>
+      </div>`)}
+    </div>`;
+}
+
 export function UpNextScreen({ nav }) {
   const { items, logs, tags, settings, actions } = useData();
   const now = new Date();
   const all = upNext(items, logs, now, null);
-  // Chips: tags that have at least one Up next chore. A remembered filter that no longer
+  // Chips: tags on at least one Up next chore or habit. A remembered filter that no longer
   // qualifies falls back to All.
-  const usable = tags.filter(t => all.some(e => e.item.tagIds.includes(t.id))).sort((a, b) => a.name.localeCompare(b.name));
+  const chipIds = chipTagIds(items);
+  const usable = tags.filter(t => chipIds.has(t.id)).sort((a, b) => a.name.localeCompare(b.name));
   const filter = usable.some(t => t.id === settings.upNextFilter) ? settings.upNextFilter : null;
   const list = filter ? all.filter(e => e.item.tagIds.includes(filter)) : all;
+  const habits = upNextHabits(items, filter);
+  const anyHabits = items.some(i => i.kind === 'habit');
   const ready = list.filter(e => isReady(e.progress));
   const coming = list.filter(e => !isReady(e.progress));
   const setFilter = (v) => actions.saveSettings({ ...settings, upNextFilter: v });
@@ -39,7 +58,9 @@ export function UpNextScreen({ nav }) {
     <${Header} eyebrow=${todayEyebrow()} title="Up next" />
     ${usable.length > 0 && html`<${Chips} value=${filter} onChange=${setFilter}
       options=${[{ value: null, label: 'All' }, ...usable.map(t => ({ value: t.id, label: t.name }))]} />`}
-    ${!all.length && html`<${Empty}>Nothing here yet.<br />Add a chore with a rhythm in <b>All</b> and it'll show up here when it's ready.<//>`}
+    ${habits.length > 0 && html`<${HabitStrip} habits=${habits} nav=${nav} now=${now} />`}
+    ${!all.length && !anyHabits && html`<${Empty}>Nothing here yet.<br />Add a chore with a rhythm in <b>All</b> and it'll show up here when it's ready.<//>`}
+    ${!all.length && anyHabits && html`<div class="note" style="margin-top:18px">Add a chore with a rhythm in <b>All</b> and it'll show up here when it's ready.</div>`}
     ${ready.length > 0 && html`<div class="lbl warm">Ready when you are</div>
       ${ready.map(e => html`<${ChoreRow} key=${e.item.id} entry=${e} nav=${nav} now=${now} />`)}`}
     ${coming.length > 0 && html`<div class="lbl">Coming up</div>
