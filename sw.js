@@ -11,7 +11,7 @@ const FILES = [
   'src/core/ids.js', 'src/core/dates.js', 'src/core/rhythm.js', 'src/core/logs.js', 'src/core/counts.js',
   'src/core/backup.js', 'src/core/seed.js', 'src/core/theme.js', 'src/core/state.js',
   'src/data/db.js', 'src/data/store.js',
-  'src/ui/components.js', 'src/ui/update.js',
+  'src/ui/components.js', 'src/ui/update.js', 'src/ui/editSheet.js', 'src/ui/all.js',
 ];
 
 self.addEventListener('install', (e) => {
