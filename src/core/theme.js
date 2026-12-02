@@ -15,16 +15,19 @@ export const PALETTES = {
 export const resolveAppearance = (setting, prefersDark) =>
   setting === 'day' || setting === 'night' ? setting : prefersDark ? 'night' : 'day';
 
-const kebab = (k) => k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
+// First paint, before IndexedDB loads: the cached *setting* resolved against the phone right now.
+export const launchMode = (cachedSetting, prefersDark) => resolveAppearance(cachedSetting ?? 'auto', prefersDark);
 
-// Browser only: paint the palette onto <html> and the status bar, and remember the mode so the
-// next launch paints correctly before IndexedDB loads.
-export function applyAppearance(mode) {
+const kebab =(k) => k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
+
+// Browser only: paint the palette onto <html> and the status bar, and remember the *setting*
+// (auto/day/night) so the next launch can resolve it before IndexedDB loads.
+export function applyAppearance(mode, setting = mode) {
   const p = PALETTES[mode] ?? PALETTES.day;
   const root = document.documentElement;
   for (const [k, v] of Object.entries(p)) root.style.setProperty(`--${kebab(k)}`, v);
   root.style.colorScheme = mode === 'night' ? 'dark' : 'light';
   root.dataset.mode = mode;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', p.bg);
-  try { localStorage.setItem('rhythm-appearance', mode); } catch {}
+  try { localStorage.setItem('rhythm-appearance', setting); } catch {}
 }

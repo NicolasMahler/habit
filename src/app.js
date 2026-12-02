@@ -1,14 +1,15 @@
 import { html, render, useState, useEffect } from '../vendor/preact-htm.js';
 import { DataProvider, useData } from './data/store.js';
 import { requestPersist } from './data/db.js';
-import { applyAppearance, resolveAppearance } from './core/theme.js';
+import { applyAppearance, resolveAppearance, launchMode } from './core/theme.js';
 import { TabBar, ScreenSwap, Toast, Header, todayEyebrow } from './ui/components.js';
-import { fitScreenHeight } from './ui/viewport.js';
 import { UpdateBanner, watchForUpdates } from './ui/update.js';
 
-// Paint the remembered mode before data loads, so launch doesn't flash the wrong colours.
+// Paint before data loads: the remembered setting, resolved against the phone right now.
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-try { applyAppearance(localStorage.getItem('rhythm-appearance') ?? resolveAppearance('auto', darkQuery.matches)); } catch {}
+let cached = null;
+try { cached = localStorage.getItem('rhythm-appearance'); } catch {}
+applyAppearance(launchMode(cached, darkQuery.matches), cached ?? 'auto');
 
 const Placeholder = ({ name }) => html`<div class="screen"><${Header} eyebrow=${todayEyebrow()} title=${name} /><p class="muted">Coming soon.</p></div>`;
 
@@ -21,7 +22,7 @@ function Shell() {
   const [page, setPage] = useState(null); // { type: 'chore'|'habit', id, from }
 
   useEffect(() => {
-    const apply = () => applyAppearance(resolveAppearance(settings.appearance, darkQuery.matches));
+    const apply = () => applyAppearance(resolveAppearance(settings.appearance, darkQuery.matches), settings.appearance);
     apply();
     darkQuery.addEventListener('change', apply);
     return () => darkQuery.removeEventListener('change', apply);
@@ -51,7 +52,8 @@ function Shell() {
 const App = () => html`<${DataProvider}><${Shell} /><//>`;
 
 export function start() {
-  fitScreenHeight();
+  // No launch-height fix (Workout's viewport.js): it assumes a see-through status bar, and this
+  // app uses the standard one, where the page already starts below the status bar.
   // iOS Safari only shows :active (pressed) styles when the page listens for touches.
   document.addEventListener('touchstart', () => {}, { passive: true });
   render(html`<${App} />`, document.getElementById('root'));

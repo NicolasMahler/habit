@@ -2,7 +2,13 @@
 // is one day, and clock changes never add or drop one.
 
 const DAY_MS = 86400000;
-const asDate = (d) => (d instanceof Date ? d : new Date(d));
+// A bare "YYYY-MM-DD" (what a date picker gives) means that local day; JS would read it as UTC midnight.
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+const asDate = (d) => {
+  if (d instanceof Date) return d;
+  const m = typeof d === 'string' && DATE_ONLY.exec(d);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : new Date(d);
+};
 
 // Whole local days since 1970-01-01. Built from the local Y/M/D through Date.UTC, so DST can't shift it.
 export function dayIndex(d) {

@@ -25,3 +25,11 @@ test('no palette colour is red (anti-goal: nothing that reads as failure)', () =
   const reddish = (hex) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return r > 180 && g < 90 && b < 90; };
   for (const p of Object.values(PALETTES)) for (const v of Object.values(p)) assert.equal(reddish(v), false, v);
 });
+
+test('launch resolves the cached setting against the phone now, so Auto never flashes the old mode', async () => {
+  const { launchMode } = await import('../src/core/theme.js');
+  assert.equal(launchMode('auto', true), 'night');
+  assert.equal(launchMode('auto', false), 'day');
+  assert.equal(launchMode('day', true), 'day');
+  assert.equal(launchMode(null, true), 'night'); // first launch: nothing cached
+});

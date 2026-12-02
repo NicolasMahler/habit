@@ -4,17 +4,10 @@
 import { html, createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from '../../vendor/preact-htm.js';
 import * as db from './db.js';
 import * as L from '../core/logs.js';
+import { applyChange } from '../core/state.js';
 
 const DataContext = createContext(null);
 let queue = Promise.resolve();
-
-const upsertAll = (list, objs) => {
-  const byId = new Map(objs.map(o => [o.id, o]));
-  const next = list.map(x => byId.get(x.id) ?? x);
-  for (const o of objs) if (!list.some(x => x.id === o.id)) next.push(o);
-  return next;
-};
-const without = (list, ids) => { const s = new Set(ids); return list.filter(x => !s.has(x.id)); };
 
 async function loadAll() {
   const [items, logs, tags, settings] = await Promise.all([db.getAll('items'), db.getAll('logs'), db.getAll('tags'), db.getSettings()]);
@@ -22,11 +15,13 @@ async function loadAll() {
 }
 
 export function DataProvider({ children }) {
-  const [data, setData] = useState(null);
+  const [data, setDataState] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [saveError, setSaveError] = useState(null);
-  const ref = useRef(null); // latest data, for actions that compute a change from current state
-  ref.current = data;
+  // The latest state, updated the moment an action runs (not on the next render), so an action
+  // straight after another computes its change from current data.
+  const ref = useRef(null);
+  const setData = useCallback((next) => { ref.current = next; setDataState(next); }, []);
 
   useEffect(() => { loadAll().then(setData).catch(setLoadError); }, []);
 
@@ -38,14 +33,9 @@ export function DataProvider({ children }) {
 
   // Apply a change to state now and to IndexedDB in order. change: { put: {store: []}, remove: {store: []} }
   const commit = useCallback((change) => {
-    setData(d => {
-      let next = d;
-      for (const [s, objs] of Object.entries(change.put ?? {})) next = { ...next, [s]: upsertAll(next[s], objs) };
-      for (const [s, ids] of Object.entries(change.remove ?? {})) next = { ...next, [s]: without(next[s], ids) };
-      return next;
-    });
+    setData(applyChange(ref.current, change));
     return write(() => db.applyChange(change));
-  }, [write]);
+  }, [write, setData]);
 
   const actions = useMemo(() => ({
     saveItem: async (item) => { await commit({ put: { items: [item] } }); return item; },
@@ -72,7 +62,7 @@ export function DataProvider({ children }) {
     deleteLog: (id) => commit({ remove: { logs: L.deleteLog(id, ref.current.logs).remove } }),
     redateLog: (id, at) => commit({ put: { logs: L.redateLog(id, at, ref.current.logs).put } }),
     saveSettings: async (s) => {
-      setData(d => ({ ...d, settings: s }));
+      setData({ ...ref.current, settings: s });
       await write(() => db.saveSettings(s));
       return s;
     },
@@ -81,7 +71,7 @@ export function DataProvider({ children }) {
       await write(() => db.replaceAll(next));
       setData(await loadAll());
     },
-  }), [commit, write]);
+  }), [commit, write, setData]);
 
   const value = useMemo(() => {
     if (!data) return null;

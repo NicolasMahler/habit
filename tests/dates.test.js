@@ -43,3 +43,10 @@ test('weeks start on Monday', () => {
 test('months start on the 1st at midnight', () => {
   assert.deepEqual(startOfMonth(new Date(2026, 11, 17, 8)), new Date(2026, 11, 1));
 });
+
+test('a date-only string (from a date picker) is that local calendar day, not UTC midnight', () => {
+  process.env.TZ = 'America/Los_Angeles';
+  assert.equal(new Date(2026, 11, 2).getTimezoneOffset(), 480); // guard: timezone really switched
+  assert.equal(dayIndex('2026-12-02'), dayIndex(new Date(2026, 11, 2, 12)));
+  process.env.TZ = 'Europe/London';
+});
