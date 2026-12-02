@@ -29,3 +29,14 @@ export function startOfMonth(d) {
   const x = asDate(d);
   return new Date(x.getFullYear(), x.getMonth(), 1);
 }
+
+const pad = (n) => String(n).padStart(2, '0');
+
+// <input type="date"> value ("YYYY-MM-DD") for the local day of d.
+export function toDateInput(d) {
+  const x = asDate(d);
+  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+}
+
+// A picked day becomes a log at local noon (spec §7: backdated logs are placed at noon).
+export const fromDateInput = (s) => asDate(s).toISOString();

@@ -12,6 +12,7 @@ const FILES = [
   'src/core/backup.js', 'src/core/seed.js', 'src/core/theme.js', 'src/core/state.js',
   'src/data/db.js', 'src/data/store.js',
   'src/ui/components.js', 'src/ui/update.js', 'src/ui/editSheet.js', 'src/ui/all.js',
+  'src/ui/datePicker.js', 'src/ui/upnext.js', 'src/ui/chorePage.js',
 ];
 
 self.addEventListener('install', (e) => {

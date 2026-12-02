@@ -63,6 +63,7 @@ export function timeText({ item, progress: p, last }, now) {
   if (p === null) return `last done ${ago(days)}`;
   const r = rhythmDays(item.rhythm);
   if (isReady(p)) return plural(days, 'day');
+  if (days === 0) return 'done today';
   if (r >= 180) return `${Math.floor(days / 30)} of ~${Math.round(r / 30)} months`;
   if (r >= 14) return `${Math.floor(days / 7)} of ~${Math.round(r / 7)} weeks`;
   return `${days} of ~${r} days`;

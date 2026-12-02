@@ -124,3 +124,9 @@ test('time text for chores without a rhythm says when they were last done', () =
   assert.equal(timeText(entry([log('hall', ago(4))]), NOW), 'last done 4 days ago');
   assert.equal(timeText(entry([]), NOW), 'Not done yet');
 });
+
+test('time text says "done today" rather than "0 of ~N" right after a tick', () => {
+  const k = chore('k', 3);
+  const logs = [log('k', ago(0))];
+  assert.equal(timeText({ item: k, progress: progress(k, logs, NOW), last: lastDone('k', logs) }, NOW), 'done today');
+});

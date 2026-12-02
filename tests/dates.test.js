@@ -50,3 +50,10 @@ test('a date-only string (from a date picker) is that local calendar day, not UT
   assert.equal(dayIndex('2026-12-02'), dayIndex(new Date(2026, 11, 2, 12)));
   process.env.TZ = 'Europe/London';
 });
+
+test('date picker values convert to and from a log time at local noon', async () => {
+  const { toDateInput, fromDateInput } = await import('../src/core/dates.js');
+  assert.equal(toDateInput(new Date(2026, 11, 2, 23, 50)), '2026-12-02');
+  assert.equal(toDateInput(new Date(2026, 0, 5, 0, 10).toISOString()), '2026-01-05');
+  assert.equal(fromDateInput('2026-11-24'), new Date(2026, 10, 24, 12).toISOString());
+});
