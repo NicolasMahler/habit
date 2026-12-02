@@ -104,7 +104,7 @@ There are four tabs at the bottom: **Up next · Habits · All · Settings**.
 - Empty state: a friendly prompt to add a first chore.
 
 ### Habits
-- A list of habits, each showing "**6** this week · **23** this month" and a round **+** on the right.
+- A list of habits, each showing its all-time count ("**42** all-time") and a round **+** on the right. This week and this month are on the habit's own page (owner, 2026-12-02).
 - **+** logs one, with an undo toast. Tapping the name opens the habit page.
 - Weeks start on Monday *(my call)*. Months are calendar months.
 

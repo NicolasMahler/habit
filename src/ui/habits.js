@@ -24,7 +24,7 @@ export function HabitsScreen({ nav }) {
       const c = counts(h.id, logs, now);
       return html`<div class="li" key=${h.id}>
         <button class="m" onClick=${() => nav.open('habit', h.id)}><b>${h.name}</b>
-          <small><em>${c.week}</em> this week · <em>${c.month}</em> this month</small></button>
+          <small><em>${c.all}</em> all-time</small></button>
         <button class="plus" aria-label=${`+1 ${h.name}`} onClick=${() => done(h.id)}>+</button>
       </div>`;
     })}
