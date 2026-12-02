@@ -36,3 +36,8 @@ test('Settings shows the same version as the service worker cache', () => {
   const settings = readFileSync(new URL('src/ui/settings.js', root), 'utf8');
   assert.match(settings, new RegExp(`const VERSION = '${cache}';`));
 });
+
+test("fetch looks only in Rhythm's own cache, not every cache on the shared origin", () => {
+  assert.doesNotMatch(sw, /caches\.match\(/);
+  assert.match(sw, /caches\.open\(CACHE\)\.then\(c => c\.match\(/);
+});

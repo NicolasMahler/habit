@@ -4,6 +4,10 @@ import { useData } from '../data/store.js';
 import { upNext, isReady, timeText } from '../core/rhythm.js';
 import { Header, Chips, RhythmBar, Tick, Empty, todayEyebrow } from './components.js';
 import { useDone } from './all.js';
+import { tapGuard } from '../core/nav.js';
+
+// Shared by every list of chore rows: one tick per 400ms (see tapGuard).
+const tickOk = tapGuard(400);
 
 // One chore row: name, time text, bar (when it has a rhythm), round tick. Shared with the habit page.
 export function ChoreRow({ entry, nav, now }) {
@@ -14,7 +18,7 @@ export function ChoreRow({ entry, nav, now }) {
       <div class="top-line"><b>${entry.item.name}</b><small>${timeText(entry, now)}</small></div>
       <${RhythmBar} progress=${entry.progress} />
     </button>
-    <${Tick} ready=${ready} label=${`Done: ${entry.item.name}`} onTick=${() => done(entry.item.id)} />
+    <${Tick} ready=${ready} label=${`Done: ${entry.item.name}`} onTick=${() => tickOk() && done(entry.item.id)} />
   </div>`;
 }
 

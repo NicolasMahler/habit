@@ -68,3 +68,11 @@ export function timeText({ item, progress: p, last }, now) {
   if (r >= 14) return `${Math.floor(days / 7)} of ~${Math.round(r / 7)} weeks`;
   return `${days} of ~${r} days`;
 }
+
+// The rhythm box: empty → no rhythm; a whole number ≥ 1 → that; anything else → a gentle note.
+export function parseRhythmN(text) {
+  const s = text.trim();
+  if (s === '') return { n: null };
+  if (/^\d+$/.test(s) && Number(s) >= 1) return { n: Number(s) };
+  return { error: 'Use whole numbers, e.g. 3 days or 1 week' };
+}

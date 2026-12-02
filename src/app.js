@@ -3,6 +3,7 @@ import { DataProvider, useData } from './data/store.js';
 import { requestPersist } from './data/db.js';
 import { applyAppearance, resolveAppearance, launchMode } from './core/theme.js';
 import { msToMidnight, dayIndex } from './core/dates.js';
+import { navOpen, navBack } from './core/nav.js';
 import { TabBar, ScreenSwap, Toast, Header, todayEyebrow } from './ui/components.js';
 import { UpdateBanner, watchForUpdates } from './ui/update.js';
 
@@ -18,9 +19,9 @@ const Placeholder = ({ name }) => html`<div class="screen"><${Header} eyebrow=${
 export const screens = {};
 
 function Shell() {
-  const { settings } = useData();
+  const { settings, itemsById } = useData();
   const [tab, setTab] = useState('Up next');
-  const [page, setPage] = useState(null); // { type: 'chore'|'habit', id, from }
+  const [page, setPage] = useState(null); // see src/core/nav.js
 
   // An installed app resumes rather than relaunching, so screens (which read the time while
   // rendering) re-render when the day turns: at local midnight and on coming back to the app.
@@ -43,12 +44,14 @@ function Shell() {
   }, [settings.appearance]);
 
   const goTab = (t) => { setPage(null); setTab(t); window.scrollTo(0, 0); };
-  const open = (type, id) => { setPage({ type, id, from: tab }); window.scrollTo(0, 0); };
-  const nav = { open, back: () => setPage(null), goTab };
+  const open = (type, id) => { setPage(p => navOpen(p, type, id, tab)); window.scrollTo(0, 0); };
+  const nav = { open, back: () => { setPage(navBack); window.scrollTo(0, 0); }, goTab };
+  // Back reads as the page underneath: the habit a chore was opened from, else the tab.
+  const backLabel = page?.parent ? (itemsById[page.parent.id]?.name ?? page.from) : page?.from;
 
   let screen;
-  if (page?.type === 'chore' && screens.ChorePage) screen = html`<${screens.ChorePage} id=${page.id} backLabel=${page.from} nav=${nav} />`;
-  else if (page?.type === 'habit' && screens.HabitPage) screen = html`<${screens.HabitPage} id=${page.id} backLabel=${page.from} nav=${nav} />`;
+  if (page?.type === 'chore' && screens.ChorePage) screen = html`<${screens.ChorePage} id=${page.id} backLabel=${backLabel} nav=${nav} />`;
+  else if (page?.type === 'habit' && screens.HabitPage) screen = html`<${screens.HabitPage} id=${page.id} backLabel=${backLabel} nav=${nav} />`;
   else {
     const S = { 'Up next': screens.UpNext, Habits: screens.Habits, All: screens.All, Settings: screens.Settings }[tab];
     screen = S ? html`<${S} nav=${nav} />` : html`<${Placeholder} name=${tab} />`;
@@ -57,7 +60,7 @@ function Shell() {
 
   return html`<main class="app">
     <${UpdateBanner} />
-    <div class="content"><${ScreenSwap} k=${navKey} depth=${page ? 1 : 0}>${screen}<//></div>
+    <div class="content"><${ScreenSwap} k=${navKey} depth=${page ? (page.parent ? 2 : 1) : 0}>${screen}<//></div>
     <${Toast} />
     <${TabBar} tab=${page ? page.from : tab} onTab=${goTab} />
   </main>`;

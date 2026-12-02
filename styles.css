@@ -112,6 +112,7 @@ button { cursor: pointer; }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 90dvh; overflow-y: auto; background: var(--sheet);
   border-radius: 26px 26px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,.2); }
 .sheet .title { font-size: 20px; font-weight: 600; margin-bottom: 14px; }
+.note { font-size: 13px; color: var(--soft); margin: 6px 0 10px; }
 .sheet .note { font-size: 13px; color: var(--soft); margin: -4px 0 12px; }
 .sheet-wrap .dim { animation: dim-in var(--dur-base) linear both; }
 .sheet-wrap .sheet { animation: sheet-in 260ms var(--ease-out) backwards; }

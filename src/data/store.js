@@ -67,8 +67,12 @@ export function DataProvider({ children }) {
       return s;
     },
     // Not optimistic: state only changes once the whole import has been written.
+    // A failed import changes nothing and Settings shows why, so it doesn't raise the
+    // "couldn't save" banner (that's for everyday saves).
     replaceAll: async (next) => {
-      await write(() => db.replaceAll(next));
+      const p = queue.then(() => db.replaceAll(next));
+      queue = p.catch(() => {});
+      await p;
       setData(await loadAll());
     },
   }), [commit, write, setData]);

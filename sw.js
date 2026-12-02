@@ -1,14 +1,15 @@
 // Bump CACHE on every deploy so phones pick up the new files.
 // Names start with "rhythm-": this app shares its github.io origin with Workout and others,
 // and must only ever clear its own caches.
-const CACHE = 'rhythm-v1';
+const CACHE = 'rhythm-v2';
 
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'vendor/preact-htm.js',
   'src/main.js', 'src/app.js',
-  'src/core/ids.js', 'src/core/dates.js', 'src/core/rhythm.js', 'src/core/logs.js', 'src/core/counts.js',
+  'src/core/ids.js', 'src/core/dates.js', 'src/core/rhythm.js',
+  'src/core/tags.js', 'src/core/nav.js', 'src/core/logs.js', 'src/core/counts.js',
   'src/core/backup.js', 'src/core/seed.js', 'src/core/theme.js', 'src/core/state.js',
   'src/data/db.js', 'src/data/store.js',
   'src/ui/components.js', 'src/ui/update.js', 'src/ui/editSheet.js', 'src/ui/all.js',
@@ -38,5 +39,5 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit ?? fetch(e.request)));
+  e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true })).then(hit => hit ?? fetch(e.request)));
 });

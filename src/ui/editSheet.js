@@ -2,12 +2,14 @@
 import { html, useState, useEffect } from '../../vendor/preact-htm.js';
 import { useData } from '../data/store.js';
 import { canChangeKind } from '../core/logs.js';
+import { parseRhythmN } from '../core/rhythm.js';
 import { uid } from '../core/ids.js';
 import { Sheet, Segmented, showToast } from './components.js';
 
 const KINDS = [{ value: 'chore', label: 'Chore' }, { value: 'habit', label: 'Habit' }];
 const UNITS = ['days', 'weeks', 'months'];
 
+const isChore = (d) => d.kind === 'chore';
 const blank = (kind) => ({ id: null, kind, name: '', tagIds: [], rhythm: null, inUpNext: false, linkTagId: null });
 
 export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
@@ -33,15 +35,16 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
 
   const set = (patch) => setD(x => ({ ...x, ...patch }));
   const kindLocked = !!item && !canChangeKind(item.id, logs);
-  const num = Math.floor(Number(n));
   // Number and unit live apart, so retyping the number never loses the unit or the switch.
-  const rhythm = n.trim() !== '' && num > 0 ? { n: num, unit } : null;
+  const parsed = parseRhythmN(n);
+  const rhythm = parsed.n ? { n: parsed.n, unit } : null;
+  // A half-typed or fractional number never quietly saves as "no rhythm".
+  const rhythmError = isChore(d) ? parsed.error : null;
 
   const setRhythmN = (v) => {
     setN(v);
-    const k = Math.floor(Number(v));
     // A chore that opened without a rhythm goes into Up next once it gets one, unless the switch was touched.
-    if (v.trim() !== '' && k > 0 && !item?.rhythm && !switchTouched) set({ inUpNext: true });
+    if (parseRhythmN(v).n && !item?.rhythm && !switchTouched) set({ inUpNext: true });
   };
   const toggleTag = (id) => set({ tagIds: d.tagIds.includes(id) ? d.tagIds.filter(t => t !== id) : [...d.tagIds, id] });
 
@@ -56,7 +59,7 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
 
   const save = async () => {
     const name = d.name.trim();
-    if (!name) return;
+    if (!name || rhythmError) return;
     const out = d.kind === 'chore'
       ? { ...d, name, rhythm, inUpNext: !!rhythm && d.inUpNext, linkTagId: null }
       : { ...d, name, rhythm: null, inUpNext: false };
@@ -72,18 +75,18 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
     showToast(`Deleted ${item.name}`);
   };
 
-  const isChore = d.kind === 'chore';
+  const chore = isChore(d);
   return html`<${Sheet} open=${open} onClose=${onClose}>
     <div class="title">${item ? 'Edit' : 'New item'}</div>
     <label class="field"><span>NAME</span>
-      <input class="inp" value=${d.name} placeholder=${isChore ? 'Water the monstera' : 'Stretch'}
+      <input class="inp" value=${d.name} placeholder=${chore ? 'Water the monstera' : 'Stretch'}
         onInput=${e => set({ name: e.currentTarget.value })} /></label>
     <div class="field"><span>KIND</span>
       <${Segmented} label="Kind" options=${KINDS} value=${d.kind} disabled=${kindLocked} onChange=${k => set({ kind: k })} />
       ${kindLocked && html`<div class="note" style="margin:6px 0 0">Already logged, so make a new item to switch.</div>`}
     </div>
 
-    ${isChore ? html`
+    ${chore ? html`
       <div class="field"><span>ABOUT EVERY</span>
         <div class="inp-row">
           <input class="inp num" type="number" inputmode="numeric" min="1" placeholder="—" value=${n}
@@ -91,7 +94,8 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
           <${Segmented} label="Unit" options=${UNITS.map(u => ({ value: u, label: u }))} value=${unit}
             onChange=${setUnit} />
         </div>
-        ${!rhythm && html`<div class="note" style="margin:6px 0 0">Leave empty for jobs without a rhythm. They still count.</div>`}
+        ${rhythmError && html`<div class="note" role="alert" style="margin:6px 0 0">${rhythmError}</div>`}
+        ${!rhythm && !rhythmError && html`<div class="note" style="margin:6px 0 0">Leave empty for jobs without a rhythm. They still count.</div>`}
       </div>
       <div class="toggle ${rhythm ? '' : 'disabled'}"><span>Show in Up next</span>
         <button class="switch ${rhythm && d.inUpNext ? 'on' : ''}" role="switch" aria-checked=${!!(rhythm && d.inUpNext)}
@@ -117,7 +121,7 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
       </div>`}
     </div>
 
-    <button class="btn primary" disabled=${!d.name.trim()} onClick=${save}>Save</button>
+    <button class="btn primary" disabled=${!d.name.trim() || !!rhythmError} onClick=${save}>Save</button>
     ${item && (confirmDelete
       ? html`<button class="btn secondary" onClick=${remove}>Delete ${item.name} and its history</button>
         <button class="btn quiet" onClick=${() => setConfirmDelete(false)}>Keep it</button>`

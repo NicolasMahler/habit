@@ -130,3 +130,13 @@ test('time text says "done today" rather than "0 of ~N" right after a tick', () 
   const logs = [log('k', ago(0))];
   assert.equal(timeText({ item: k, progress: progress(k, logs, NOW), last: lastDone('k', logs) }, NOW), 'done today');
 });
+
+test('the rhythm box takes whole numbers only; empty means no rhythm', async () => {
+  const { parseRhythmN } = await import('../src/core/rhythm.js');
+  assert.deepEqual(parseRhythmN(''), { n: null });
+  assert.deepEqual(parseRhythmN('  '), { n: null });
+  assert.deepEqual(parseRhythmN('3'), { n: 3 });
+  assert.deepEqual(parseRhythmN(' 12 '), { n: 12 });
+  for (const bad of ['0.5', '0', '-2', '2.0.1', 'abc', '1e2']) assert.equal(parseRhythmN(bad).n, undefined, bad);
+  assert.equal(parseRhythmN('0.5').error, 'Use whole numbers, e.g. 3 days or 1 week');
+});

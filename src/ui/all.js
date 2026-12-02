@@ -5,6 +5,7 @@ import { lastDone } from '../core/rhythm.js';
 import { counts } from '../core/counts.js';
 import { daysBetween } from '../core/dates.js';
 import { uid } from '../core/ids.js';
+import { tagNameTaken } from '../core/tags.js';
 import { Header, Segmented, Tick, Empty, showToast } from './components.js';
 import { EditSheet } from './editSheet.js';
 
@@ -58,16 +59,28 @@ function ItemsView({ kind, nav }) {
   return groups.map(g => html`<div class="lbl">${g.name}</div>${g.list.map(i => html`<${ItemRow} key=${i.id} item=${i} nav=${nav} />`)}`);
 }
 
+// The existing tag's own spelling, for the "already have" note.
+const sameName = (tags, name) => tags.find(t => t.name.trim().toLowerCase() === name.trim().toLowerCase())?.name ?? name.trim();
+
 function TagRow({ tag }) {
-  const { items, actions } = useData();
+  const { items, tags, actions } = useData();
   const [name, setName] = useState(null); // null = not editing
   const [confirm, setConfirm] = useState(false);
   const used = items.filter(i => i.tagIds.includes(tag.id)).length;
   const linked = items.filter(i => i.linkTagId === tag.id).length;
-  const save = () => { const v = (name ?? '').trim(); if (v) actions.saveTag({ ...tag, name: v }); setName(null); };
-  if (name !== null) return html`<div class="li newtag" style="margin:0">
-    <input class="inp" value=${name} aria-label="Tag name" onInput=${e => setName(e.currentTarget.value)} onKeyDown=${e => e.key === 'Enter' && save()} />
-    <button class="btn primary" onClick=${save}>Save</button>
+  const taken = name !== null && tagNameTaken(tags, name, tag.id);
+  const save = () => {
+    const v = (name ?? '').trim();
+    if (taken) return; // the note says why; the name stays in the box to change
+    if (v) actions.saveTag({ ...tag, name: v });
+    setName(null);
+  };
+  if (name !== null) return html`<div>
+    <div class="li newtag" style="margin:0">
+      <input class="inp" value=${name} aria-label="Tag name" onInput=${e => setName(e.currentTarget.value)} onKeyDown=${e => e.key === 'Enter' && save()} />
+      <button class="btn primary" disabled=${taken} onClick=${save}>Save</button>
+    </div>
+    ${taken && html`<div class="note" role="alert">You already have a tag called ${sameName(tags, name)}.</div>`}
   </div>`;
   return html`<div class="li">
     <button class="m" onClick=${() => setName(tag.name)}><b>${tag.name}</b>
@@ -83,7 +96,8 @@ function TagsView() {
   const [draft, setDraft] = useState('');
   const add = () => {
     const v = draft.trim();
-    if (v && !tags.some(t => t.name.toLowerCase() === v.toLowerCase())) actions.saveTag({ id: uid(), name: v });
+    if (!v || tagNameTaken(tags, v, null)) return;
+    actions.saveTag({ id: uid(), name: v });
     setDraft('');
   };
   return html`
@@ -92,8 +106,9 @@ function TagsView() {
     <div class="newtag" style="margin-top:14px">
       <input class="inp" value=${draft} placeholder="New tag" aria-label="New tag" onInput=${e => setDraft(e.currentTarget.value)}
         onKeyDown=${e => e.key === 'Enter' && add()} />
-      <button class="btn primary" onClick=${add}>Add</button>
-    </div>`;
+      <button class="btn primary" disabled=${tagNameTaken(tags, draft, null)} onClick=${add}>Add</button>
+    </div>
+    ${tagNameTaken(tags, draft, null) && html`<div class="note" role="alert">You already have a tag called ${sameName(tags, draft)}.</div>`}`;
 }
 
 export function AllScreen({ nav }) {
