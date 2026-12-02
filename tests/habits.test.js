@@ -51,3 +51,16 @@ test('a linked habit shows under the tag it counts, and that tag gets a chip', (
   assert.deepEqual(upNextHabits(items, 'daily').map(h => h.id), ['t']);
   assert.deepEqual([...chipTagIds(items)], ['daily']);
 });
+
+test('firstEmoji: keycaps count; plain text symbols do not', () => {
+  assert.equal(firstEmoji('1️⃣'), '1️⃣');
+  assert.equal(firstEmoji('#️⃣'), '#️⃣');
+  assert.equal(firstEmoji('© 2026'), null);
+  assert.equal(firstEmoji('↔'), null);
+  assert.equal(firstEmoji('❤️'), '❤️');
+});
+
+test('habitIcon keeps a letter that would uppercase into two', () => {
+  assert.equal(habitIcon({ name: 'ßa' }), 'ß');
+  assert.equal(habitIcon({ name: 'ﬁt' }), 'ﬁ');
+});

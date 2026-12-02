@@ -21,8 +21,11 @@ export function chipTagIds(items) {
   return ids;
 }
 
-const graphemes = (text) => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text ?? '')].map(s => s.segment);
-const isEmoji = (g) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g);
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const graphemes = (text) => [...segmenter.segment(text ?? '')].map(s => s.segment);
+// Shown as a picture: emoji-style by default, or asked for with U+FE0F, joined with ZWJ, a keycap (1️⃣) or a flag.
+// Plain text symbols such as © or ↔ don't count.
+const isEmoji = (g) => /\p{Emoji_Presentation}|\uFE0F|\u200D|\u20E3|\p{Regional_Indicator}/u.test(g);
 
 // The first whole emoji in what was typed (skin tones, ZWJ families and flags stay whole), else null.
 export const firstEmoji = (text) => graphemes(text).find(isEmoji) ?? null;
@@ -31,5 +34,7 @@ export const firstEmoji = (text) => graphemes(text).find(isEmoji) ?? null;
 export function habitIcon(item) {
   if (item.icon) return item.icon;
   const first = graphemes(item.name.trim())[0];
-  return first ? first.toUpperCase() : '·';
+  if (!first) return '·';
+  const up = first.toUpperCase();
+  return graphemes(up).length === 1 ? up : first; // ß → SS would overflow the circle
 }
