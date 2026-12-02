@@ -6,7 +6,7 @@ import { toDateInput } from '../core/dates.js';
 import { Header, Segmented, todayEyebrow } from './components.js';
 import { dayLabel } from './chorePage.js';
 
-const VERSION = 'rhythm-v4'; // kept equal to CACHE in sw.js (tests/sw.test.js checks)
+const VERSION = 'rhythm-v5'; // kept equal to CACHE in sw.js (tests/sw.test.js checks)
 
 async function shareOrDownload(text, filename) {
   const file = new File([text], filename, { type: 'application/json' });
