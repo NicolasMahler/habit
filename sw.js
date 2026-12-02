@@ -1,7 +1,7 @@
 // Bump CACHE on every deploy so phones pick up the new files.
 // Names start with "rhythm-": this app shares its github.io origin with Workout and others,
 // and must only ever clear its own caches.
-const CACHE = 'rhythm-v5';
+const CACHE = 'rhythm-v6';
 
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
@@ -9,7 +9,7 @@ const FILES = [
   'vendor/preact-htm.js',
   'src/main.js', 'src/app.js',
   'src/core/ids.js', 'src/core/dates.js', 'src/core/rhythm.js',
-  'src/core/tags.js', 'src/core/nav.js', 'src/core/logs.js', 'src/core/counts.js',
+  'src/core/tags.js', 'src/core/habits.js', 'src/core/nav.js', 'src/core/logs.js', 'src/core/counts.js',
   'src/core/backup.js', 'src/core/seed.js', 'src/core/theme.js', 'src/core/state.js',
   'src/data/db.js', 'src/data/store.js',
   'src/ui/components.js', 'src/ui/update.js', 'src/ui/editSheet.js', 'src/ui/all.js',

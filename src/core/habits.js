@@ -1,0 +1,29 @@
+// Habits on Up next: which show, which tags get chips, and each habit's icon.
+// Spec: docs/superpowers/specs/2026-12-02-habits-on-up-next-design.md
+
+const isUpNextChore = (i) => i.kind === 'chore' && !!i.rhythm && !!i.inUpNext;
+
+// Every habit (owner: no per-habit switch), alphabetical, narrowed by the tag filter.
+export const upNextHabits = (items, tagId) => items
+  .filter(i => i.kind === 'habit' && (!tagId || i.tagIds.includes(tagId)))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+// Tags worth a chip on Up next: on an Up next chore, or on any habit.
+export function chipTagIds(items) {
+  const ids = new Set();
+  for (const i of items) if (i.kind === 'habit' || isUpNextChore(i)) i.tagIds.forEach(id => ids.add(id));
+  return ids;
+}
+
+const graphemes = (text) => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text ?? '')].map(s => s.segment);
+const isEmoji = (g) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g);
+
+// The first whole emoji in what was typed (skin tones, ZWJ families and flags stay whole), else null.
+export const firstEmoji = (text) => graphemes(text).find(isEmoji) ?? null;
+
+// The chosen emoji, else the name's first character (uppercased), else a dot.
+export function habitIcon(item) {
+  if (item.icon) return item.icon;
+  const first = graphemes(item.name.trim())[0];
+  return first ? first.toUpperCase() : '·';
+}

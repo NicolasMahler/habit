@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { upNextHabits, chipTagIds, habitIcon, firstEmoji } from '../src/core/habits.js';
+
+const chore = (id, tagIds, extra = {}) => ({ id, kind: 'chore', name: id, tagIds, rhythm: { n: 3, unit: 'days' }, inUpNext: true, ...extra });
+const habit = (id, name, tagIds = [], extra = {}) => ({ id, kind: 'habit', name, tagIds, ...extra });
+
+test('upNextHabits: every habit, alphabetical, chores ignored', () => {
+  const items = [habit('s', 'Stretch'), chore('c', []), habit('r', 'Read'), habit('d', 'Daily tidy')];
+  assert.deepEqual(upNextHabits(items, null).map(h => h.id), ['d', 'r', 's']);
+});
+
+test('upNextHabits: a tag filter keeps only habits with that tag', () => {
+  const items = [habit('s', 'Stretch', ['t1']), habit('r', 'Read', ['t2'])];
+  assert.deepEqual(upNextHabits(items, 't1').map(h => h.id), ['s']);
+  assert.deepEqual(upNextHabits(items, 'none'), []);
+});
+
+test('chipTagIds: tags on Up next chores or on any habit', () => {
+  const items = [
+    chore('a', ['onUpNext']),
+    chore('b', ['noRhythm'], { rhythm: null }),
+    chore('c', ['switchedOff'], { inUpNext: false }),
+    habit('h', 'Read', ['habitOnly']),
+  ];
+  assert.deepEqual([...chipTagIds(items)].sort(), ['habitOnly', 'onUpNext']);
+});
+
+test('habitIcon: chosen emoji, else first letter uppercased', () => {
+  assert.equal(habitIcon({ name: ' read' }), 'R');
+  assert.equal(habitIcon({ name: 'read', icon: '📖' }), '📖');
+  assert.equal(habitIcon({ name: 'read', icon: null }), 'R');
+  assert.equal(habitIcon({ name: '📖 Read' }), '📖');
+  assert.equal(habitIcon({ name: '   ' }), '·');
+});
+
+test('firstEmoji keeps the whole first emoji and ignores text', () => {
+  assert.equal(firstEmoji('📖'), '📖');
+  assert.equal(firstEmoji('hi📖x'), '📖');
+  assert.equal(firstEmoji('👍🏽'), '👍🏽');
+  assert.equal(firstEmoji('✍️'), '✍️');
+  assert.equal(firstEmoji('👨‍👩‍👧'), '👨‍👩‍👧');
+  assert.equal(firstEmoji('🇬🇧'), '🇬🇧');
+  assert.equal(firstEmoji('abc'), null);
+  assert.equal(firstEmoji(''), null);
+  assert.equal(firstEmoji(undefined), null);
+});
