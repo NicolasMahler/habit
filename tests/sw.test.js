@@ -30,3 +30,9 @@ test("cache names are Rhythm's own, and activate only clears Rhythm's old caches
   assert.match(sw, /const CACHE = 'rhythm-v\d+';/);
   assert.match(sw, /k\.startsWith\('rhythm-'\)\s*&&\s*k !== CACHE/);
 });
+
+test('Settings shows the same version as the service worker cache', () => {
+  const cache = sw.match(/const CACHE = '([^']+)';/)[1];
+  const settings = readFileSync(new URL('src/ui/settings.js', root), 'utf8');
+  assert.match(settings, new RegExp(`const VERSION = '${cache}';`));
+});

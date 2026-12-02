@@ -26,3 +26,11 @@ export function parseImport(text) {
   if (!ARRAYS.every(k => file[k].every(x => isObj(x) && VALID[k](x)))) throw new Error('This backup is damaged');
   return { items: file.items, logs: file.logs, tags: file.tags, settings: { ...DEFAULT_SETTINGS, ...file.settings } };
 }
+
+// Spec §9: a calm note in Settings when the last export is over 14 days old (or never, once
+// there's something to lose). Nothing pops up.
+export function needsBackup(lastBackupAt, hasLogs, now) {
+  if (!hasLogs) return false;
+  if (!lastBackupAt) return true;
+  return now - new Date(lastBackupAt) > 14 * 86400000;
+}

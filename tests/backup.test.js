@@ -42,3 +42,12 @@ test('a damaged backup is rejected', () => {
   const bad = { ...buildExport(data, 'x'), logs: [{ itemId: 'k' }] };
   assert.throws(() => parseImport(JSON.stringify(bad)), { message: 'This backup is damaged' });
 });
+
+test('the backup note shows after 14 days, or never-backed-up once something is logged', async () => {
+  const { needsBackup } = await import('../src/core/backup.js');
+  const now = new Date(2026, 11, 20, 12);
+  assert.equal(needsBackup(null, false, now), false);                       // nothing to lose yet
+  assert.equal(needsBackup(null, true, now), true);
+  assert.equal(needsBackup(new Date(2026, 11, 6, 13).toISOString(), true, now), false); // 13 days
+  assert.equal(needsBackup(new Date(2026, 11, 5, 12).toISOString(), true, now), true);  // 15 days
+});
