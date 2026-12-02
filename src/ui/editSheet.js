@@ -14,6 +14,8 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
   const { tags, logs, actions } = useData();
   const [d, setD] = useState(() => item ?? blank(kind));
   const [n, setN] = useState('');
+  const [unit, setUnit] = useState('days');
+  const [switchTouched, setSwitchTouched] = useState(false);
   const [newTag, setNewTag] = useState(null); // null = closed, string = typing
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -23,6 +25,8 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
     const start = item ?? blank(kind);
     setD(start);
     setN(start.rhythm ? String(start.rhythm.n) : '');
+    setUnit(start.rhythm?.unit ?? 'days');
+    setSwitchTouched(false);
     setNewTag(null);
     setConfirmDelete(false);
   }, [open, item?.id]);
@@ -30,15 +34,14 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
   const set = (patch) => setD(x => ({ ...x, ...patch }));
   const kindLocked = !!item && !canChangeKind(item.id, logs);
   const num = Math.floor(Number(n));
-  const rhythm = n.trim() !== '' && num > 0 ? { n: num, unit: d.rhythm?.unit ?? 'days' } : null;
-  const unit = d.rhythm?.unit ?? 'days';
+  // Number and unit live apart, so retyping the number never loses the unit or the switch.
+  const rhythm = n.trim() !== '' && num > 0 ? { n: num, unit } : null;
 
   const setRhythmN = (v) => {
     setN(v);
     const k = Math.floor(Number(v));
-    const has = v.trim() !== '' && k > 0;
-    // Turning a rhythm on for the first time puts the chore in Up next; clearing it takes it out.
-    set({ rhythm: has ? { n: k, unit } : null, inUpNext: has ? (d.rhythm?.n > 0 ? d.inUpNext : true) : false });
+    // A chore that opened without a rhythm goes into Up next once it gets one, unless the switch was touched.
+    if (v.trim() !== '' && k > 0 && !item?.rhythm && !switchTouched) set({ inUpNext: true });
   };
   const toggleTag = (id) => set({ tagIds: d.tagIds.includes(id) ? d.tagIds.filter(t => t !== id) : [...d.tagIds, id] });
 
@@ -86,13 +89,13 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
           <input class="inp num" type="number" inputmode="numeric" min="1" placeholder="—" value=${n}
             aria-label="About every" onInput=${e => setRhythmN(e.currentTarget.value)} />
           <${Segmented} label="Unit" options=${UNITS.map(u => ({ value: u, label: u }))} value=${unit}
-            onChange=${u => set({ rhythm: rhythm ? { ...rhythm, unit: u } : { n: 0, unit: u } })} />
+            onChange=${setUnit} />
         </div>
         ${!rhythm && html`<div class="note" style="margin:6px 0 0">Leave empty for jobs without a rhythm. They still count.</div>`}
       </div>
       <div class="toggle ${rhythm ? '' : 'disabled'}"><span>Show in Up next</span>
         <button class="switch ${rhythm && d.inUpNext ? 'on' : ''}" role="switch" aria-checked=${!!(rhythm && d.inUpNext)}
-          aria-label="Show in Up next" disabled=${!rhythm} onClick=${() => set({ inUpNext: !d.inUpNext })}></button>
+          aria-label="Show in Up next" disabled=${!rhythm} onClick=${() => { setSwitchTouched(true); set({ inUpNext: !d.inUpNext }); }}></button>
       </div>` : html`
       <div class="field"><span>ALSO COUNT CHORES TAGGED</span>
         <div class="tags">
