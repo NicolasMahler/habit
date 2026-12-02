@@ -57,3 +57,12 @@ test('date picker values convert to and from a log time at local noon', async ()
   assert.equal(toDateInput(new Date(2026, 0, 5, 0, 10).toISOString()), '2026-01-05');
   assert.equal(fromDateInput('2026-11-24'), new Date(2026, 10, 24, 12).toISOString());
 });
+
+test('msToMidnight counts down to the next local midnight, across a clock change too', async () => {
+  const { msToMidnight } = await import('../src/core/dates.js');
+  assert.equal(msToMidnight(new Date(2026, 11, 2, 23, 50)), 10 * 60000);
+  // 28 Mar 2027 in London loses an hour at 01:00; midnight after is still the next local midnight
+  const before = new Date(2027, 2, 28, 0, 30);
+  assert.equal(new Date(before.getTime() + msToMidnight(before)).getDate(), 29);
+  assert.equal(new Date(before.getTime() + msToMidnight(before)).getHours(), 0);
+});

@@ -2,6 +2,7 @@ import { html, render, useState, useEffect } from '../vendor/preact-htm.js';
 import { DataProvider, useData } from './data/store.js';
 import { requestPersist } from './data/db.js';
 import { applyAppearance, resolveAppearance, launchMode } from './core/theme.js';
+import { msToMidnight, dayIndex } from './core/dates.js';
 import { TabBar, ScreenSwap, Toast, Header, todayEyebrow } from './ui/components.js';
 import { UpdateBanner, watchForUpdates } from './ui/update.js';
 
@@ -20,6 +21,19 @@ function Shell() {
   const { settings } = useData();
   const [tab, setTab] = useState('Up next');
   const [page, setPage] = useState(null); // { type: 'chore'|'habit', id, from }
+
+  // An installed app resumes rather than relaunching, so screens (which read the time while
+  // rendering) re-render when the day turns: at local midnight and on coming back to the app.
+  const [, setDay] = useState(() => dayIndex(new Date()));
+  useEffect(() => {
+    let timer;
+    const check = () => setDay(dayIndex(new Date()));
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => { check(); arm(); }, msToMidnight(new Date()) + 1000); };
+    const onShow = () => { if (document.visibilityState === 'visible') { check(); arm(); } };
+    arm();
+    document.addEventListener('visibilitychange', onShow);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onShow); };
+  }, []);
 
   useEffect(() => {
     const apply = () => applyAppearance(resolveAppearance(settings.appearance, darkQuery.matches), settings.appearance);

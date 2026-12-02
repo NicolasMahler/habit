@@ -40,3 +40,8 @@ export function toDateInput(d) {
 
 // A picked day becomes a log at local noon (spec §7: backdated logs are placed at noon).
 export const fromDateInput = (s) => asDate(s).toISOString();
+
+// Time until the next local midnight (a clock change shortens or lengthens that day).
+export function msToMidnight(now) {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+}
