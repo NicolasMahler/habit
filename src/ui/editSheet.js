@@ -4,13 +4,15 @@ import { useData } from '../data/store.js';
 import { canChangeKind } from '../core/logs.js';
 import { parseRhythmN } from '../core/rhythm.js';
 import { uid } from '../core/ids.js';
+import { firstEmoji, habitIcon } from '../core/habits.js';
 import { Sheet, Segmented, showToast } from './components.js';
 
 const KINDS = [{ value: 'chore', label: 'Chore' }, { value: 'habit', label: 'Habit' }];
 const UNITS = ['days', 'weeks', 'months'];
+const ICONS = [{ value: 'letter', label: 'Letter' }, { value: 'emoji', label: 'Emoji' }];
 
 const isChore = (d) => d.kind === 'chore';
-const blank = (kind) => ({ id: null, kind, name: '', tagIds: [], rhythm: null, inUpNext: false, linkTagId: null });
+const blank = (kind) => ({ id: null, kind, name: '', tagIds: [], rhythm: null, inUpNext: false, linkTagId: null, icon: null });
 
 export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
   const { tags, logs, actions } = useData();
@@ -20,6 +22,8 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
   const [switchTouched, setSwitchTouched] = useState(false);
   const [newTag, setNewTag] = useState(null); // null = closed, string = typing
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [iconMode, setIconMode] = useState('letter'); // habits: 'letter' | 'emoji'
+  const [emojiText, setEmojiText] = useState('');
 
   // Fresh form each time the sheet opens.
   useEffect(() => {
@@ -31,6 +35,8 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
     setSwitchTouched(false);
     setNewTag(null);
     setConfirmDelete(false);
+    setIconMode(start.icon ? 'emoji' : 'letter');
+    setEmojiText(start.icon ?? '');
   }, [open, item?.id]);
 
   const set = (patch) => setD(x => ({ ...x, ...patch }));
@@ -46,6 +52,8 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
     // A chore that opened without a rhythm goes into Up next once it gets one, unless the switch was touched.
     if (parseRhythmN(v).n && !item?.rhythm && !switchTouched) set({ inUpNext: true });
   };
+  // Emoji mode with nothing usable typed saves as the letter.
+  const icon = iconMode === 'emoji' ? firstEmoji(emojiText) : null;
   const toggleTag = (id) => set({ tagIds: d.tagIds.includes(id) ? d.tagIds.filter(t => t !== id) : [...d.tagIds, id] });
 
   const addTag = async () => {
@@ -61,8 +69,8 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
     const name = d.name.trim();
     if (!name || rhythmError) return;
     const out = d.kind === 'chore'
-      ? { ...d, name, rhythm, inUpNext: !!rhythm && d.inUpNext, linkTagId: null }
-      : { ...d, name, rhythm: null, inUpNext: false };
+      ? { ...d, name, rhythm, inUpNext: !!rhythm && d.inUpNext, linkTagId: null, icon: null }
+      : { ...d, name, rhythm: null, inUpNext: false, icon };
     if (!out.id) { out.id = uid(); out.createdAt = new Date().toISOString(); }
     onClose();
     await actions.saveItem(out);
@@ -101,6 +109,15 @@ export function EditSheet({ open, item, kind = 'chore', onClose, onDeleted }) {
         <button class="switch ${rhythm && d.inUpNext ? 'on' : ''}" role="switch" aria-checked=${!!(rhythm && d.inUpNext)}
           aria-label="Show in Up next" disabled=${!rhythm} onClick=${() => { setSwitchTouched(true); set({ inUpNext: !d.inUpNext }); }}></button>
       </div>` : html`
+      <div class="field"><span>ICON</span>
+        <div class="inp-row icon-row">
+          <span class="icon-preview" aria-hidden="true">${habitIcon({ name: d.name, icon })}</span>
+          <${Segmented} label="Icon" options=${ICONS} value=${iconMode} onChange=${setIconMode} />
+        </div>
+        ${iconMode === 'emoji' && html`<input class="inp" style="margin-top:8px" value=${emojiText} placeholder="Type an emoji" aria-label="Emoji"
+          onInput=${e => setEmojiText(e.currentTarget.value)} onBlur=${() => setEmojiText(firstEmoji(emojiText) ?? '')} />`}
+        ${iconMode === 'emoji' && !icon && html`<div class="note" style="margin:6px 0 0">Until you add an emoji, it shows the first letter.</div>`}
+      </div>
       <div class="field"><span>ALSO COUNT CHORES TAGGED</span>
         <div class="tags">
           <button class="chip ${!d.linkTagId ? 'on' : ''}" onClick=${() => set({ linkTagId: null })}>None</button>

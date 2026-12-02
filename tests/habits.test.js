@@ -45,3 +45,9 @@ test('firstEmoji keeps the whole first emoji and ignores text', () => {
   assert.equal(firstEmoji(''), null);
   assert.equal(firstEmoji(undefined), null);
 });
+
+test('a linked habit shows under the tag it counts, and that tag gets a chip', () => {
+  const items = [habit('t', 'Tidy a room', [], { linkTagId: 'daily' }), habit('r', 'Read', [])];
+  assert.deepEqual(upNextHabits(items, 'daily').map(h => h.id), ['t']);
+  assert.deepEqual([...chipTagIds(items)], ['daily']);
+});

@@ -145,6 +145,10 @@ button { cursor: pointer; }
 .inp:focus { box-shadow: 0 0 0 2px var(--accent); }
 .inp-row { display: flex; gap: 8px; }
 .inp-row .inp.num { width: 84px; flex: none; }
+.icon-row { align-items: center; }
+.icon-row .seg { flex: 1; }
+.icon-preview { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--chip); display: grid; place-items: center;
+  font-size: 18px; font-weight: 600; line-height: 1; }
 .toggle { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 15px; }
 .toggle.disabled { opacity: .45; }
 .switch { position: relative; width: 46px; height: 28px; border-radius: 28px; border: 0; background: var(--ring); transition: background-color var(--dur-fast) linear; flex: none; }

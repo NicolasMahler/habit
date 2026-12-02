@@ -3,15 +3,21 @@
 
 const isUpNextChore = (i) => i.kind === 'chore' && !!i.rhythm && !!i.inUpNext;
 
+// A habit belongs to its own tags and to the tag it counts (linked habits).
+const habitTagIds = (h) => (h.linkTagId ? [...h.tagIds, h.linkTagId] : h.tagIds);
+
 // Every habit (owner: no per-habit switch), alphabetical, narrowed by the tag filter.
 export const upNextHabits = (items, tagId) => items
-  .filter(i => i.kind === 'habit' && (!tagId || i.tagIds.includes(tagId)))
+  .filter(i => i.kind === 'habit' && (!tagId || habitTagIds(i).includes(tagId)))
   .sort((a, b) => a.name.localeCompare(b.name));
 
 // Tags worth a chip on Up next: on an Up next chore, or on any habit.
 export function chipTagIds(items) {
   const ids = new Set();
-  for (const i of items) if (i.kind === 'habit' || isUpNextChore(i)) i.tagIds.forEach(id => ids.add(id));
+  for (const i of items) {
+    if (i.kind === 'habit') habitTagIds(i).forEach(id => ids.add(id));
+    else if (isUpNextChore(i)) i.tagIds.forEach(id => ids.add(id));
+  }
   return ids;
 }
 
