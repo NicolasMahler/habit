@@ -33,6 +33,12 @@ button { cursor: pointer; }
 /* Group labels */
 .lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin: 20px 0 10px; }
 .lbl.warm { color: var(--warm); }
+.lbl.grp { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 10px 0; margin: 6px 0 0;
+  border-bottom: 1px solid var(--line); text-align: left; font-family: inherit; }
+.lbl.grp span:first-child { flex: 1; }
+.lbl.grp .n { font-weight: 500; color: var(--soft); }
+.chev { transition: transform var(--dur-base, 150ms) var(--ease-out, ease-out); }
+.chev.open { transform: rotate(90deg); }
 
 /* Chips and segmented */
 .chips { display: flex; gap: 6px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 2px; scrollbar-width: none; }

@@ -30,6 +30,9 @@ export function useDone() {
   };
 }
 
+const Chevron = ({ open }) => html`<svg class=${`chev${open ? ' open' : ''}`} viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+  <path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 function ItemRow({ item, nav }) {
   const { logs } = useData();
   const done = useDone();
@@ -44,8 +47,17 @@ function ItemRow({ item, nav }) {
   </div>`;
 }
 
+// Groups the owner has tapped open or shut, away from how groups start (the choreGroups
+// setting). Kept for the app session so a group stays put after opening a chore and coming back.
+let flipped = new Set();
+let flippedFor = null;
+
 function ChoreList({ nav }) {
-  const { items, tags } = useData();
+  const { items, tags, settings } = useData();
+  const [, redraw] = useState(0);
+  const startOpen = settings.choreGroups === 'open';
+  if (flippedFor !== settings.choreGroups) { flipped = new Set(); flippedFor = settings.choreGroups; }
+  const toggle = (name) => { flipped.has(name) ? flipped.delete(name) : flipped.add(name); redraw(n => n + 1); };
   const mine = items.filter(i => i.kind === 'chore').sort((a, b) => a.name.localeCompare(b.name));
   if (!mine.length) return html`<${Empty}>No chores yet.<br />Chores with a rhythm show up in Up next when they're ready.<//>`;
   const groups = [...tags].sort((a, b) => a.name.localeCompare(b.name))
@@ -54,7 +66,12 @@ function ChoreList({ nav }) {
   const known = new Set(tags.map(t => t.id));
   const untagged = mine.filter(i => !i.tagIds.some(id => known.has(id)));
   if (untagged.length) groups.push({ name: 'No tag', list: untagged });
-  return groups.map(g => html`<div class="lbl">${g.name}</div>${g.list.map(i => html`<${ItemRow} key=${i.id} item=${i} nav=${nav} />`)}`);
+  return groups.map(g => {
+    const open = startOpen !== flipped.has(g.name);
+    return html`<button class="lbl grp" aria-expanded=${open} onClick=${() => toggle(g.name)}>
+        <span>${g.name}</span><span class="n">${g.list.length}</span><${Chevron} open=${open} /></button>
+      ${open && g.list.map(i => html`<${ItemRow} key=${i.id} item=${i} nav=${nav} />`)}`;
+  });
 }
 
 // The existing tag's own spelling, for the "already have" note.

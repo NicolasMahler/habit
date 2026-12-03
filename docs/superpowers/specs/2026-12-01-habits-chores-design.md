@@ -129,7 +129,8 @@ There are five tabs at the bottom: **Up next · Habits · Chores · Tags · Sett
 
 ### Chores
 - Every chore grouped by tag (a chore with several tags appears under each; untagged chores go under "No tag"). Each row shows its rhythm or "Not in Up next", last done, and count. Chores not in Up next get a tick here so they can be logged without opening them.
-- A **New chore** button opens the add sheet.
+- A **New chore** button at the top opens the add sheet.
+- Tap a tag group's name to fold or unfold it; each name shows how many chores it holds. Settings → Chores chooses whether groups start Closed (default) or Open. Groups you tap stay that way until the app is closed.
 
 ### Tags
 - Create, rename and delete tags.

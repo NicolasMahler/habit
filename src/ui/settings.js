@@ -69,6 +69,12 @@ export function SettingsScreen() {
       onChange=${(v) => actions.saveSettings({ ...settings, appearance: v })} />
     <div class="small">Auto follows your phone's light and dark setting.</div>
 
+    <div class="lbl">Chores</div>
+    <${Segmented} label="Tag groups start" value=${settings.choreGroups}
+      options=${[{ value: 'closed', label: 'Closed' }, { value: 'open', label: 'Open' }]}
+      onChange=${(v) => actions.saveSettings({ ...settings, choreGroups: v })} />
+    <div class="small">How the tag groups on the Chores tab start. Tap a group's name to open or close it.</div>
+
     <div class="lbl">Backup</div>
     <div class="muted">Last backup: ${last ? dayLabel(last) : 'never'}</div>
     ${needsBackup(last, logs.length > 0, new Date()) && html`<div class="calm">It's been a while since your last backup.</div>`}

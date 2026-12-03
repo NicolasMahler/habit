@@ -6,7 +6,7 @@ const data = {
   items: [{ id: 'k', kind: 'chore', name: 'Tidy kitchen', tagIds: ['t'], rhythm: { n: 2, unit: 'days' }, inUpNext: true, linkTagId: null, createdAt: '2026-12-01T00:00:00.000Z' }],
   logs: [{ id: 'l', itemId: 'k', at: '2026-12-02T09:00:00.000Z', fromLogId: null }],
   tags: [{ id: 't', name: 'Daily tidy' }],
-  settings: { appearance: 'night', lastBackupAt: null, upNextFilter: 't' },
+  settings: { appearance: 'night', lastBackupAt: null, upNextFilter: 't', choreGroups: 'open' },
 };
 
 test('export then import round-trips the data', () => {
@@ -19,7 +19,7 @@ test('export then import round-trips the data', () => {
 
 test('missing settings fields fall back to defaults', () => {
   const file = { ...buildExport(data, 'x'), settings: {} };
-  assert.deepEqual(parseImport(JSON.stringify(file)).settings, { appearance: 'auto', lastBackupAt: null, upNextFilter: null });
+  assert.deepEqual(parseImport(JSON.stringify(file)).settings, { appearance: 'auto', lastBackupAt: null, upNextFilter: null, choreGroups: 'closed' });
 });
 
 test('invalid JSON is rejected with a readable message', () => {
