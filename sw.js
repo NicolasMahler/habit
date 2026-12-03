@@ -1,7 +1,7 @@
 // Bump CACHE on every deploy so phones pick up the new files.
 // Names start with "rhythm-": this app shares its github.io origin with Workout and others,
 // and must only ever clear its own caches.
-const CACHE = 'rhythm-v7';
+const CACHE = 'rhythm-v8';
 
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
