@@ -4,7 +4,7 @@ import { useData } from '../data/store.js';
 import { linkedChores } from '../core/rhythm.js';
 import { counts, longestRun, history } from '../core/counts.js';
 import { isFed } from '../core/logs.js';
-import { Header, CountBoxes, Empty, todayEyebrow } from './components.js';
+import { Header, CountBoxes, Empty, PlusIcon, todayEyebrow } from './components.js';
 import { EditSheet } from './editSheet.js';
 import { DateSheet } from './datePicker.js';
 import { useDone } from './all.js';
@@ -25,7 +25,7 @@ export function HabitsScreen({ nav }) {
       return html`<div class="li" key=${h.id}>
         <button class="m" onClick=${() => nav.open('habit', h.id)}><b>${h.name}</b>
           <small><em>${c.all}</em> all-time</small></button>
-        <button class="plus" aria-label=${`+1 ${h.name}`} onClick=${() => done(h.id)}>+</button>
+        <button class="plus" aria-label=${`+1 ${h.name}`} onClick=${() => done(h.id)}><${PlusIcon} /></button>
       </div>`;
     })}
     <button class="btn primary" onClick=${() => setAdding(true)}>New habit</button>

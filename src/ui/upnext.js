@@ -3,7 +3,7 @@
 import { html } from '../../vendor/preact-htm.js';
 import { useData } from '../data/store.js';
 import { upNext, isReady, timeText } from '../core/rhythm.js';
-import { Header, Chips, RhythmBar, Tick, Empty, todayEyebrow } from './components.js';
+import { Header, Chips, RhythmBar, Tick, Empty, PlusIcon, todayEyebrow } from './components.js';
 import { useDone } from './all.js';
 import { tapGuard } from '../core/nav.js';
 import { upNextHabits, chipTagIds, habitIcon } from '../core/habits.js';
@@ -32,7 +32,7 @@ function HabitStrip({ habits, nav, now }) {
   return html`<div class="lbl">Habits</div>
     <div class="hstrip">
       ${habits.map(h => html`<div class="htile" key=${h.id}>
-        <button class="ic" aria-label=${`+1 ${h.name}`} onClick=${() => tickOk() && done(h.id)}>${habitIcon(h)}<span class="badge" aria-hidden="true">+</span></button>
+        <button class="ic" aria-label=${`+1 ${h.name}`} onClick=${() => tickOk() && done(h.id)}>${habitIcon(h)}<span class="badge" aria-hidden="true"><${PlusIcon} size=${11} stroke=${3} /></span></button>
         <button class="nm" onClick=${() => nav.open('habit', h.id)}><b>${h.name}</b><small><em>${counts(h.id, logs, now).all}</em> all-time</small></button>
       </div>`)}
     </div>`;

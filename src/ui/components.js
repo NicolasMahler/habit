@@ -52,6 +52,10 @@ export function Tick({ ready, onTick, label }) {
   </button>`;
 }
 
+// A drawn plus, so it sits dead centre in its circle (a typed "+" rides high in most fonts).
+export const PlusIcon = ({ size = 16, stroke = 2.4 }) => html`<svg viewBox="0 0 16 16" width=${size} height=${size} aria-hidden="true">
+  <path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width=${stroke} stroke-linecap="round"/></svg>`;
+
 export const CountBoxes = ({ items }) => html`<div class="counts">
   ${items.map(c => html`<div><span>${c.n}</span><small>${c.label}</small></div>`)}
 </div>`;
