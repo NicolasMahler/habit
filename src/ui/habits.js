@@ -19,6 +19,7 @@ export function HabitsScreen({ nav }) {
   const habits = items.filter(i => i.kind === 'habit').sort((a, b) => a.name.localeCompare(b.name));
   return html`<div class="screen">
     <${Header} eyebrow=${todayEyebrow()} title="Habits" />
+    <button class="btn primary add-top" onClick=${() => setAdding(true)}>New habit</button>
     ${!habits.length && html`<${Empty}>No habits yet.<br />Habits are things you'd like to do more often. Every time counts.<//>`}
     ${habits.map(h => {
       const c = counts(h.id, logs, now);
@@ -28,7 +29,6 @@ export function HabitsScreen({ nav }) {
         <button class="plus" aria-label=${`+1 ${h.name}`} onClick=${() => done(h.id)}><${PlusIcon} /></button>
       </div>`;
     })}
-    <button class="btn primary" onClick=${() => setAdding(true)}>New habit</button>
     <${EditSheet} open=${adding} kind="habit" onClose=${() => setAdding(false)} />
   </div>`;
 }

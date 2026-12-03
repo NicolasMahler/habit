@@ -99,22 +99,22 @@ function TagsView() {
     setDraft('');
   };
   return html`
-    ${!tags.length && html`<${Empty}>No tags yet. Tags group things, like "Plants" or "Daily tidy".<//>`}
-    ${[...tags].sort((a, b) => a.name.localeCompare(b.name)).map(t => html`<${TagRow} key=${t.id} tag=${t} />`)}
-    <div class="newtag" style="margin-top:14px">
+    <div class="newtag add-top">
       <input class="inp" value=${draft} placeholder="New tag" aria-label="New tag" onInput=${e => setDraft(e.currentTarget.value)}
         onKeyDown=${e => e.key === 'Enter' && add()} />
       <button class="btn primary" disabled=${tagNameTaken(tags, draft, null)} onClick=${add}>Add</button>
     </div>
-    ${tagNameTaken(tags, draft, null) && html`<div class="note" role="alert">You already have a tag called ${sameName(tags, draft)}.</div>`}`;
+    ${tagNameTaken(tags, draft, null) && html`<div class="note" role="alert">You already have a tag called ${sameName(tags, draft)}.</div>`}
+    ${!tags.length && html`<${Empty}>No tags yet. Tags group things, like "Plants" or "Daily tidy".<//>`}
+    ${[...tags].sort((a, b) => a.name.localeCompare(b.name)).map(t => html`<${TagRow} key=${t.id} tag=${t} />`)}`;
 }
 
 export function ChoresScreen({ nav }) {
   const [adding, setAdding] = useState(false);
   return html`<div class="screen">
     <${Header} eyebrow=${todayEyebrow()} title="Chores" />
+    <button class="btn primary add-top" onClick=${() => setAdding(true)}>New chore</button>
     <${ChoreList} nav=${nav} />
-    <button class="btn primary" onClick=${() => setAdding(true)}>New chore</button>
     <${EditSheet} open=${adding} kind="chore" onClose=${() => setAdding(false)} />
   </div>`;
 }
