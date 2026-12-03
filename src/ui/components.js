@@ -1,7 +1,7 @@
 // Shared UI building blocks. Sheet and ScreenSwap come from Workout, unchanged in behaviour.
 import { html, useState, useRef, useLayoutEffect, useEffect } from '../../vendor/preact-htm.js';
 
-export const TABS = ['Up next', 'Habits', 'All', 'Settings'];
+export const TABS = ['Up next', 'Habits', 'Chores', 'Tags', 'Settings'];
 
 export function TabBar({ tab, onTab }) {
   return html`<nav class="tabbar">

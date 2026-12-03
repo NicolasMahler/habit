@@ -69,7 +69,7 @@ Every item is either a **Chore** or a **Habit**, chosen when it's created. *(My 
 
 - Plants are ordinary chores, e.g. "Water monstera, every 7 days, tagged Plants". No special type.
 - *(My call)* The rhythm is entered as a number plus a unit: days, weeks or months. It is stored as days (week = 7, month = 30).
-- A chore with no rhythm, or with "Show in Up next" off, never appears in Up next. "Clean the oven" and "Clear the gutters" are examples of what the owner wants kept off it. These still live in **All**, can be ticked there, and are counted.
+- A chore with no rhythm, or with "Show in Up next" off, never appears in Up next. "Clean the oven" and "Clear the gutters" are examples of what the owner wants kept off it. These still live in **Chores**, can be ticked there, and are counted.
 
 ### Logs ("times done")
 - A log is one "done" event: item, date-time.
@@ -78,7 +78,7 @@ Every item is either a **Chore** or a **Habit**, chosen when it's created. *(My 
 - A habit can also be logged directly with **+1**, for example tidying something that isn't a listed room.
 
 ### Tags
-- The owner creates, renames and deletes tags in the app, in the add/edit sheet ("+ New tag") and in **All → Tags**.
+- The owner creates, renames and deletes tags in the app, in the add/edit sheet ("+ New tag") and in the **Tags** tab.
 - Deleting a tag removes it from items and unlinks any habit using it. Past logs stay.
 
 ## 6. Rhythm and the Up next order
@@ -91,7 +91,7 @@ Every item is either a **Chore** or a **Habit**, chosen when it's created. *(My 
 
 ## 7. Screens
 
-There are four tabs at the bottom: **Up next · Habits · All · Settings**.
+There are five tabs at the bottom: **Up next · Habits · Chores · Tags · Settings**. *(Owner, 2026-12-03: the All tab was split into Chores and Tags, because a Habits tab with no Chores tab was confusing.)*
 
 ### Up next (opening screen)
 - Date eyebrow, title "Up next". No summary line.
@@ -127,11 +127,12 @@ There are four tabs at the bottom: **Up next · Habits · All · Settings**.
 - **History:** a list of past logs (date and "N days ago"). Tapping one lets you change its date or delete it.
 - Edit is in the top corner.
 
-### All
-- Switch: **Chores · Habits · Tags**.
-- Chores and Habits: every item grouped by tag (an item with several tags appears under each; untagged items go under "No tag"). Each row shows its rhythm or "Not in Up next", last done, and count. Chores not in Up next get a tick here so they can be logged without opening them.
-- Tags: create, rename and delete tags.
-- A **New item** button opens the add sheet.
+### Chores
+- Every chore grouped by tag (a chore with several tags appears under each; untagged chores go under "No tag"). Each row shows its rhythm or "Not in Up next", last done, and count. Chores not in Up next get a tick here so they can be logged without opening them.
+- A **New chore** button opens the add sheet.
+
+### Tags
+- Create, rename and delete tags.
 
 ### Add/edit sheet (bottom sheet)
 - Name; Kind (Chore | Habit segmented control).

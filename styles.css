@@ -117,7 +117,7 @@ button { cursor: pointer; }
 /* Tab bar */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; z-index: 10;
   padding: 0 8px env(safe-area-inset-bottom); background: var(--nav); box-shadow: 0 -1px 0 var(--line); }
-.tabbar button { flex: 1; height: var(--tabbar-h); background: none; border: 0; color: var(--muted); font-size: 12px; font-weight: 500; }
+.tabbar button { flex: 1; height: var(--tabbar-h); background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 500; }
 .tabbar button.on { color: var(--accent); font-weight: 700; }
 
 /* Sheets */

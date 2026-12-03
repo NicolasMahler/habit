@@ -3,10 +3,11 @@
 A small home-screen app for iPhone that keeps household chores, plant care and habits in one place.
 It counts the **times** you do things. It never counts the days you didn't.
 
-- **Up next**: the chores you've chosen to keep in view, sorted by how far through their own rhythm each one is.
+- **Up next**: every habit in a strip you can tap, then the chores you've chosen to keep in view, sorted by how far through their own rhythm each one is.
 - **Habits**: things you'd like to do more often, shown as counts for this week, this month and all time.
   A habit can also count every chore with a given tag. For example, "Tidy a room" counts any chore tagged *Daily tidy*.
-- **All**: every chore, habit and tag, grouped by tag.
+- **Chores**: every chore, grouped by tag.
+- **Tags**: create, rename and remove tags.
 - **Settings**: Day, Night or Auto appearance, and backup export and import.
 
 Everything stays on the phone in IndexedDB. There is no account and no server.

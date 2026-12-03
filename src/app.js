@@ -53,7 +53,7 @@ function Shell() {
   if (page?.type === 'chore' && screens.ChorePage) screen = html`<${screens.ChorePage} id=${page.id} backLabel=${backLabel} nav=${nav} />`;
   else if (page?.type === 'habit' && screens.HabitPage) screen = html`<${screens.HabitPage} id=${page.id} backLabel=${backLabel} nav=${nav} />`;
   else {
-    const S = { 'Up next': screens.UpNext, Habits: screens.Habits, All: screens.All, Settings: screens.Settings }[tab];
+    const S = { 'Up next': screens.UpNext, Habits: screens.Habits, Chores: screens.Chores, Tags: screens.Tags, Settings: screens.Settings }[tab];
     screen = S ? html`<${S} nav=${nav} />` : html`<${Placeholder} name=${tab} />`;
   }
   const navKey = page ? `${page.type}:${page.id}` : `t:${tab}`;

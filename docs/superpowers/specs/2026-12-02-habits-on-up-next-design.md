@@ -27,7 +27,7 @@ Ticking off a daily habit meant switching to the Habits tab. The owner wants hab
 - Tap the icon: +1 with the usual undo toast. A second tap within 400ms is ignored (same guard as the chore ticks). Tap the name: opens the habit page. *(My call, so the habit page is reachable from Up next.)*
 - The strip scrolls only sideways: `overflow-y: hidden`, and its own scroll doesn't chain into the page sideways. A vertical swipe that starts on the strip still scrolls the page. (owner: it must not scroll vertically)
 - Tag chips: a tag gets a chip if it has an Up next chore or a habit. A chip filters both. When no habit matches, the strip and its label hide. *(My call:)* a linked habit also counts as carrying the tag it counts, so "Tidy a room" shows under the Daily tidy chip.
-- Empty state "Nothing here yet…" only when there are no habits and no Up next chores. *(My call:)* with habits but no Up next chores, a quiet line under the strip: "Add a chore with a rhythm in All and it'll show up here when it's ready."
+- Empty state "Nothing here yet…" only when there are no habits and no Up next chores. *(My call:)* with habits but no Up next chores, a quiet line under the strip: "Add a chore with a rhythm in Chores and it'll show up here when it's ready."
 - Linked habits behave the same; the icon is a direct +1, and chore ticks still count once.
 
 **Habit edit sheet:** a new ICON field: Letter (default) | Emoji. Emoji shows an input; the first emoji typed is kept. Back to Letter clears it. Chores get no icon.

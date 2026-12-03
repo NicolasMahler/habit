@@ -59,8 +59,8 @@ export function UpNextScreen({ nav }) {
     ${usable.length > 0 && html`<${Chips} value=${filter} onChange=${setFilter}
       options=${[{ value: null, label: 'All' }, ...usable.map(t => ({ value: t.id, label: t.name }))]} />`}
     ${habits.length > 0 && html`<${HabitStrip} habits=${habits} nav=${nav} now=${now} />`}
-    ${!all.length && !anyHabits && html`<${Empty}>Nothing here yet.<br />Add a chore with a rhythm in <b>All</b> and it'll show up here when it's ready.<//>`}
-    ${!all.length && anyHabits && html`<div class="note" style="margin-top:18px">Add a chore with a rhythm in <b>All</b> and it'll show up here when it's ready.</div>`}
+    ${!all.length && !anyHabits && html`<${Empty}>Nothing here yet.<br />Add a chore with a rhythm in <b>Chores</b> and it'll show up here when it's ready.<//>`}
+    ${!all.length && anyHabits && html`<div class="note" style="margin-top:18px">Add a chore with a rhythm in <b>Chores</b> and it'll show up here when it's ready.</div>`}
     ${ready.length > 0 && html`<div class="lbl warm">Ready when you are</div>
       ${ready.map(e => html`<${ChoreRow} key=${e.item.id} entry=${e} nav=${nav} now=${now} />`)}`}
     ${coming.length > 0 && html`<div class="lbl">Coming up</div>

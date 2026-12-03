@@ -1,4 +1,5 @@
-// All tab: every item grouped by tag, plus tag management. Spec §7 "All".
+// Chores tab (every chore grouped by tag) and Tags tab (tag management). Spec §7; these were
+// the All tab's Chores and Tags views until the owner split them out (2026-12-03).
 import { html, useState } from '../../vendor/preact-htm.js';
 import { useData } from '../data/store.js';
 import { lastDone } from '../core/rhythm.js';
@@ -6,10 +7,8 @@ import { counts } from '../core/counts.js';
 import { daysBetween } from '../core/dates.js';
 import { uid } from '../core/ids.js';
 import { tagNameTaken } from '../core/tags.js';
-import { Header, Segmented, Tick, Empty, showToast } from './components.js';
+import { Header, Tick, Empty, showToast, todayEyebrow } from './components.js';
 import { EditSheet } from './editSheet.js';
-
-const VIEWS = [{ value: 'chore', label: 'Chores' }, { value: 'habit', label: 'Habits' }, { value: 'tags', label: 'Tags' }];
 
 export function lastDoneText(at, now = new Date()) {
   if (!at) return 'not done yet';
@@ -36,20 +35,19 @@ function ItemRow({ item, nav }) {
   const done = useDone();
   const c = counts(item.id, logs, new Date());
   const last = lastDone(item.id, logs);
-  const bits = item.kind === 'chore'
-    ? [item.inUpNext && item.rhythm ? rhythmText(item.rhythm) : 'Not in Up next', lastDoneText(last), `${c.all}×`]
-    : [`${c.week} this week`, `${c.all} all-time`];
-  const offList = item.kind === 'chore' && !(item.inUpNext && item.rhythm);
+  const onList = item.inUpNext && item.rhythm;
+  const bits = [onList ? rhythmText(item.rhythm) : 'Not in Up next', lastDoneText(last), `${c.all}×`];
+  const offList = !onList;
   return html`<div class="li">
     <button class="m" onClick=${() => nav.open(item.kind, item.id)}><b>${item.name}</b><small>${bits.join(' · ')}</small></button>
     ${offList && html`<${Tick} label=${`Done: ${item.name}`} onTick=${() => done(item.id)} />`}
   </div>`;
 }
 
-function ItemsView({ kind, nav }) {
+function ChoreList({ nav }) {
   const { items, tags } = useData();
-  const mine = items.filter(i => i.kind === kind).sort((a, b) => a.name.localeCompare(b.name));
-  if (!mine.length) return html`<${Empty}>No ${kind === 'chore' ? 'chores' : 'habits'} yet.<//>`;
+  const mine = items.filter(i => i.kind === 'chore').sort((a, b) => a.name.localeCompare(b.name));
+  if (!mine.length) return html`<${Empty}>No chores yet.<br />Chores with a rhythm show up in Up next when they're ready.<//>`;
   const groups = [...tags].sort((a, b) => a.name.localeCompare(b.name))
     .map(t => ({ name: t.name, list: mine.filter(i => i.tagIds.includes(t.id)) }))
     .filter(g => g.list.length);
@@ -111,14 +109,17 @@ function TagsView() {
     ${tagNameTaken(tags, draft, null) && html`<div class="note" role="alert">You already have a tag called ${sameName(tags, draft)}.</div>`}`;
 }
 
-export function AllScreen({ nav }) {
-  const [view, setView] = useState('chore');
+export function ChoresScreen({ nav }) {
   const [adding, setAdding] = useState(false);
   return html`<div class="screen">
-    <${Header} eyebrow="EVERYTHING" title="All" />
-    <div style="margin-top:12px"><${Segmented} label="Show" options=${VIEWS} value=${view} onChange=${setView} /></div>
-    ${view === 'tags' ? html`<${TagsView} />` : html`<${ItemsView} kind=${view} nav=${nav} />`}
-    ${view !== 'tags' && html`<button class="btn primary" onClick=${() => setAdding(true)}>New ${view === 'chore' ? 'chore' : 'habit'}</button>`}
-    <${EditSheet} open=${adding} kind=${view === 'habit' ? 'habit' : 'chore'} onClose=${() => setAdding(false)} />
+    <${Header} eyebrow=${todayEyebrow()} title="Chores" />
+    <${ChoreList} nav=${nav} />
+    <button class="btn primary" onClick=${() => setAdding(true)}>New chore</button>
+    <${EditSheet} open=${adding} kind="chore" onClose=${() => setAdding(false)} />
   </div>`;
 }
+
+export const TagsScreen = () => html`<div class="screen">
+  <${Header} eyebrow=${todayEyebrow()} title="Tags" />
+  <${TagsView} />
+</div>`;
