@@ -2,7 +2,7 @@
 // Spec §6–7; habits strip: specs/2026-12-02-habits-on-up-next-design.md.
 import { html } from '../../vendor/preact-htm.js';
 import { useData } from '../data/store.js';
-import { upNext, isReady, timeText } from '../core/rhythm.js';
+import { upNext, isReady } from '../core/rhythm.js';
 import { Header, Chips, RhythmBar, Tick, Empty, PlusIcon, todayEyebrow } from './components.js';
 import { useDone } from './all.js';
 import { tapGuard } from '../core/nav.js';
@@ -18,16 +18,14 @@ function timesText(n) {
   return html`<em>${n}</em> time${n === 1 ? '' : 's'}`;
 }
 
-// One chore row: name, text, bar (when it has a rhythm), round tick. Shared with the habit page.
-// Up next shows how many times it's been done (showCount); the habit page keeps the time text.
-export function ChoreRow({ entry, nav, now, showCount = false }) {
+// One chore row: name, times done all-time, bar (when it has a rhythm), round tick. Shared with the habit page.
+export function ChoreRow({ entry, nav, now }) {
   const { logs } = useData();
   const done = useDone();
   const ready = isReady(entry.progress);
-  const text = showCount ? timesText(counts(entry.item.id, logs, now).all) : timeText(entry, now);
   return html`<div class="row ${ready ? 'ready' : ''}">
     <button class="m" onClick=${() => nav.open('chore', entry.item.id)}>
-      <div class="top-line"><b>${entry.item.name}</b><small>${text}</small></div>
+      <div class="top-line"><b>${entry.item.name}</b><small>${timesText(counts(entry.item.id, logs, now).all)}</small></div>
       <${RhythmBar} progress=${entry.progress} />
     </button>
     <${Tick} ready=${ready} label=${`Done: ${entry.item.name}`} onTick=${() => tickOk() && done(entry.item.id)} />
@@ -71,8 +69,8 @@ export function UpNextScreen({ nav }) {
     ${!all.length && !anyHabits && html`<${Empty}>Nothing here yet.<br />Add a chore with a rhythm in <b>Chores</b> and it'll show up here when it's ready.<//>`}
     ${!all.length && anyHabits && html`<div class="note" style="margin-top:18px">Add a chore with a rhythm in <b>Chores</b> and it'll show up here when it's ready.</div>`}
     ${ready.length > 0 && html`<div class="lbl warm">Ready when you are</div>
-      ${ready.map(e => html`<${ChoreRow} key=${e.item.id} entry=${e} nav=${nav} now=${now} showCount />`)}`}
+      ${ready.map(e => html`<${ChoreRow} key=${e.item.id} entry=${e} nav=${nav} now=${now} />`)}`}
     ${coming.length > 0 && html`<div class="lbl">Coming up</div>
-      ${coming.map(e => html`<${ChoreRow} key=${e.item.id} entry=${e} nav=${nav} now=${now} showCount />`)}`}
+      ${coming.map(e => html`<${ChoreRow} key=${e.item.id} entry=${e} nav=${nav} now=${now} />`)}`}
   </div>`;
 }

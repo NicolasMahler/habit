@@ -98,7 +98,7 @@ There are five tabs at the bottom: **Up next · Habits · Chores · Tags · Sett
 - **Tag filter chips:** "All" plus each tag that has at least one Up next chore. *(My call: the last filter is remembered.)*
 - Group **"Ready when you are"**: ready chores with a full warm bar and a warm round tick.
 - Group **"Coming up"**: the rest, in the same order, with a cool blue bar and a neutral round tick.
-- Each row shows the name, how many times it has been done all-time (e.g. "**14** times", or "Not done yet"), the bar, and a round tick on the right. The time text ("5 of ~7 days") stays on the chore's own page and on a habit page's chore rows. *(Owner's change, 2026-12-14.)*
+- Each row shows the name, how many times it has been done all-time (e.g. "**14** times", or "Not done yet"), the bar, and a round tick on the right. A habit page's chore rows show the same. The time text ("5 of ~7 days") stays on the chore's own page. *(Owner's change, 2026-12-14.)*
 - **Tap the tick:** logs it now, the bar empties, the row moves to its new place, and an **undo toast** shows for about 5 seconds.
 - **Tap the name:** opens the chore page.
 - Empty state: a friendly prompt to add a first chore.
