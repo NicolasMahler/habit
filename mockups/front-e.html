@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhythm — front page, direction E (minimal and typographic)</title>
+<style>
+:root{
+  --bg:#f4f2ee; --text:#24303a; --muted:#8a929a; --soft:#5b6872; --chip:#e7e3db; --accent:#2f5a72; --on-accent:#f4f2ee;
+  --warm:#a86b3c; --warm-from:#d7b88c; --warm-to:#a86b3c; --cool-from:#9db7c4; --cool-to:#2f5a72;
+  --track:#e2ded6; --ring:#cfc9bd; --nav:#fbfaf8; --sheet:#fbfaf8; --line:#e2ded6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#e6e2da}
+body{
+  font:15px/1.4 "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
+  color:var(--text);padding:48px 24px 64px;-webkit-font-smoothing:antialiased;
+}
+.wrap{width:1200px;margin:0 auto}
+.kicker{font-size:12px;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.page-title{font-size:26px;font-weight:600;margin-bottom:32px}
+
+.frames{display:flex;justify-content:space-between;align-items:flex-start}
+figure{width:390px}
+figcaption{font-size:14px;font-weight:600;color:var(--soft);margin-bottom:12px}
+
+/* phone frame */
+.phone{
+  position:relative;width:390px;height:844px;border-radius:48px;background:var(--bg);overflow:hidden;
+  border:1px solid #d6d0c4;
+  box-shadow:0 1px 2px rgba(20,30,40,.06),0 18px 40px rgba(20,30,40,.16);
+}
+.status{height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 40px;font-size:15px;font-weight:600}
+.status .r{font-size:12px;letter-spacing:.02em;color:var(--soft)}
+.screen{padding:0 20px}
+
+.eyebrow{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.title{font-size:30px;font-weight:600;line-height:1.1;margin-top:6px}
+
+/* habit rows — no cards, no borders */
+.list{margin-top:22px}
+.row{display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 0}
+.ico{
+  width:48px;height:48px;border-radius:50%;background:var(--chip);flex:none;
+  display:grid;place-items:center;font-size:22px;line-height:1;
+}
+.ico.letter{font-size:19px;font-weight:600;color:var(--soft)}
+.main{flex:1;min-width:0}
+.name{font-size:20px;font-weight:600;line-height:1.2;overflow-wrap:break-word}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warm);margin-left:7px;vertical-align:middle;transform:translateY(-2px)}
+.hint{font-size:12px;color:var(--warm);margin-top:4px}
+.stat{text-align:right;flex:none;min-width:58px}
+.stat .n{font-size:28px;font-weight:600;color:var(--accent);line-height:1}
+.stat .w{font-size:11px;color:var(--muted);margin-top:4px}
+.chev{font-size:22px;line-height:1;color:var(--muted);flex:none;width:10px;text-align:center;margin-left:-4px}
+
+/* bottom tab bar */
+.tabs{
+  position:absolute;left:0;right:0;bottom:0;height:88px;z-index:1;
+  background:var(--nav);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;align-items:flex-start;padding:14px 8px 0;
+}
+.tabs span{font-size:11px;color:var(--muted);font-weight:500}
+.tabs span.on{color:var(--accent);font-weight:700}
+
+/* chore picker sheet */
+.dim{position:absolute;inset:0;background:rgba(10,14,20,.45);z-index:2}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:3;
+  background:var(--sheet);border-radius:26px 26px 0 0;padding:10px 22px 34px;
+  box-shadow:0 -12px 32px rgba(10,14,20,.18);
+}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--ring);margin:0 auto 16px}
+.sheet .eyebrow{color:var(--muted)}
+.sheet h2{font-size:20px;font-weight:600;line-height:1.2;margin-top:4px}
+.chores{margin-top:12px}
+.chore{display:flex;align-items:center;gap:14px;padding:11px 0}
+.tick{
+  width:26px;height:26px;border-radius:50%;border:2px solid var(--ring);flex:none;
+  display:grid;place-items:center;font-size:13px;font-weight:700;color:transparent;
+}
+.chore.ready .tick{border-color:var(--warm);color:var(--warm)}
+.cbody{flex:1;min-width:0}
+.cline{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cname{font-size:16px;font-weight:600;overflow-wrap:break-word;min-width:0}
+.cnt{font-size:12px;color:var(--muted);white-space:nowrap}
+.cnt b{font-size:14px;color:var(--text);font-weight:600}
+.bar{height:4px;border-radius:2px;background:var(--track);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--cool-from),var(--cool-to))}
+.chore.ready .bar i{background:linear-gradient(90deg,var(--warm-from),var(--warm-to))}
+.sep{height:1px;background:var(--line);margin:8px 0 2px}
+.just{display:block;font-size:15px;font-weight:600;color:var(--accent);padding:13px 0}
+.cancel{
+  display:block;width:100%;background:none;border:0;font:inherit;font-size:15px;font-weight:600;
+  color:var(--muted);text-align:center;padding:12px 0 0;cursor:pointer;
+}
+
+/* toast */
+.toast{
+  position:absolute;left:20px;right:20px;bottom:104px;z-index:4;
+  background:var(--text);color:var(--bg);border-radius:16px;padding:14px 18px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:15px;font-weight:600;box-shadow:0 10px 24px rgba(20,30,40,.25);
+}
+.toast .undo{color:var(--warm-from);font-weight:600}
+
+.notes{margin-top:40px;max-width:1040px;font-size:15px;color:var(--soft);line-height:1.5}
+.notes p{margin-bottom:10px}
+.notes strong{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Front page · Direction E</div>
+  <div class="page-title">Minimal and typographic</div>
+
+  <div class="frames">
+
+    <!-- 1. Front page — habits only -->
+    <figure>
+      <figcaption>1. Front page</figcaption>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r">100%</span></div>
+        <div class="screen">
+          <div class="eyebrow">Sunday 20 December</div>
+          <div class="title">Up next</div>
+
+          <div class="list">
+            <div class="row">
+              <div class="ico">📞</div>
+              <div class="main"><div class="name">Call a family member</div></div>
+              <div class="stat"><div class="n">1</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🪴</div>
+              <div class="main">
+                <div class="name">Plant care<span class="dot"></span></div>
+                <div class="hint">2 ready</div>
+              </div>
+              <div class="stat"><div class="n">3</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">📓</div>
+              <div class="main"><div class="name">Positivity Journal</div></div>
+              <div class="stat"><div class="n">5</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico letter">R</div>
+              <div class="main"><div class="name">Read</div></div>
+              <div class="stat"><div class="n">6</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🧘</div>
+              <div class="main"><div class="name">Stretch</div></div>
+              <div class="stat"><div class="n">4</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🧹</div>
+              <div class="main">
+                <div class="name">Tidy up<span class="dot"></span></div>
+                <div class="hint">1 ready</div>
+              </div>
+              <div class="stat"><div class="n">9</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs">
+          <span class="on">Up next</span><span>Habits</span><span>Chores</span><span>Tags</span><span>Settings</span>
+        </div>
+      </div>
+    </figure>
+
+    <!-- 2. Tap a habit with chores — sheet open for Plant care -->
+    <figure>
+      <figcaption>2. Tap a habit with chores</figcaption>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r">100%</span></div>
+        <div class="screen">
+          <div class="eyebrow">Sunday 20 December</div>
+          <div class="title">Up next</div>
+
+          <div class="list">
+            <div class="row">
+              <div class="ico">📞</div>
+              <div class="main"><div class="name">Call a family member</div></div>
+              <div class="stat"><div class="n">1</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🪴</div>
+              <div class="main">
+                <div class="name">Plant care<span class="dot"></span></div>
+                <div class="hint">2 ready</div>
+              </div>
+              <div class="stat"><div class="n">3</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">📓</div>
+              <div class="main"><div class="name">Positivity Journal</div></div>
+              <div class="stat"><div class="n">5</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico letter">R</div>
+              <div class="main"><div class="name">Read</div></div>
+              <div class="stat"><div class="n">6</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🧘</div>
+              <div class="main"><div class="name">Stretch</div></div>
+              <div class="stat"><div class="n">4</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🧹</div>
+              <div class="main">
+                <div class="name">Tidy up<span class="dot"></span></div>
+                <div class="hint">1 ready</div>
+              </div>
+              <div class="stat"><div class="n">9</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs">
+          <span class="on">Up next</span><span>Habits</span><span>Chores</span><span>Tags</span><span>Settings</span>
+        </div>
+
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="eyebrow">Plant care</div>
+          <h2>What did you do?</h2>
+
+          <div class="chores">
+            <div class="chore ready">
+              <div class="tick">✓</div>
+              <div class="cbody">
+                <div class="cline">
+                  <span class="cname">Water monstera</span>
+                  <span class="cnt"><b>14</b> times</span>
+                </div>
+                <div class="bar"><i style="width:100%"></i></div>
+              </div>
+            </div>
+            <div class="chore ready">
+              <div class="tick">✓</div>
+              <div class="cbody">
+                <div class="cline">
+                  <span class="cname">Mist the ferns</span>
+                  <span class="cnt"><b>30</b> times</span>
+                </div>
+                <div class="bar"><i style="width:100%"></i></div>
+              </div>
+            </div>
+            <div class="chore">
+              <div class="tick"></div>
+              <div class="cbody">
+                <div class="cline">
+                  <span class="cname">Repot cactus</span>
+                  <span class="cnt"><b>1</b> time</span>
+                </div>
+                <div class="bar"><i style="width:33%"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sep"></div>
+          <span class="just">Just +1 for Plant care</span>
+          <button class="cancel" type="button">Cancel</button>
+        </div>
+      </div>
+    </figure>
+
+    <!-- 3. Tap a habit without chores — toast -->
+    <figure>
+      <figcaption>3. Tap a habit without chores</figcaption>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r">100%</span></div>
+        <div class="screen">
+          <div class="eyebrow">Sunday 20 December</div>
+          <div class="title">Up next</div>
+
+          <div class="list">
+            <div class="row">
+              <div class="ico">📞</div>
+              <div class="main"><div class="name">Call a family member</div></div>
+              <div class="stat"><div class="n">1</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🪴</div>
+              <div class="main">
+                <div class="name">Plant care<span class="dot"></span></div>
+                <div class="hint">2 ready</div>
+              </div>
+              <div class="stat"><div class="n">3</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">📓</div>
+              <div class="main"><div class="name">Positivity Journal</div></div>
+              <div class="stat"><div class="n">5</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico letter">R</div>
+              <div class="main"><div class="name">Read</div></div>
+              <div class="stat"><div class="n">6</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🧘</div>
+              <div class="main"><div class="name">Stretch</div></div>
+              <div class="stat"><div class="n">4</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row">
+              <div class="ico">🧹</div>
+              <div class="main">
+                <div class="name">Tidy up<span class="dot"></span></div>
+                <div class="hint">1 ready</div>
+              </div>
+              <div class="stat"><div class="n">9</div><div class="w">this week</div></div>
+              <div class="chev">›</div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs">
+          <span class="on">Up next</span><span>Habits</span><span>Chores</span><span>Tags</span><span>Settings</span>
+        </div>
+
+        <div class="toast">
+          <span>Read ✓</span>
+          <span class="undo">Undo</span>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+
+  <div class="notes">
+    <p><strong>Only habits, quiet rows.</strong> The week count is the number that matters, set big in accent; a chore that is due shows only as a small warm dot and "2 ready", so nothing on the front page shouts.</p>
+    <p><strong>Tap to log, or to choose.</strong> Tapping a row logs +1 straight away, or opens the chore sheet when chores are tagged to that habit. The habit's own page opens from the <strong>›</strong> or a long-press on the row; names wrap rather than truncate.</p>
+    <p><strong>The sheet puts ready chores first.</strong> They carry a warm tick and a full warm bar, while the rest stay cool. "Just +1 for Plant care" is a plain accent text row, so logging without picking a chore stays one tap away.</p>
+  </div>
+</div>
+</body>
+</html>
