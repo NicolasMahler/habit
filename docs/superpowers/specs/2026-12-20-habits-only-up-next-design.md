@@ -1,7 +1,7 @@
 # Up next: habits only, with a chore picker — short design
 
 Approved by the owner, 2026-12-20. Replaces `2026-12-01-habits-chores-design.md` §7 "Up next" and
-`2026-12-02-habits-on-up-next-design.md` (the habits strip). Mock: `mockups/front-b.html`
+`2026-12-02-habits-on-up-next-design.md` (the habits strip). Mock: `mockups/front-b.html` (kept out of the published site; see commit 4e47b68)
 (five directions were mocked; the owner picked B, big circles, then trimmed it).
 
 ## Why

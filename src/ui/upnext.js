@@ -1,5 +1,5 @@
 // Up next: the habits, each a big circle; a habit that counts chores opens a picker of them.
-// Spec: specs/2026-12-20-habits-only-up-next-design.md (mock: mockups/front-b.html).
+// Spec: specs/2026-12-20-habits-only-up-next-design.md (mock: mockups/front-b.html in git history, commit 4e47b68).
 import { html, useState } from '../../vendor/preact-htm.js';
 import { useData } from '../data/store.js';
 import { isReady, linkedChores } from '../core/rhythm.js';
