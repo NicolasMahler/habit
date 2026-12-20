@@ -55,9 +55,8 @@
     font-family:inherit;
   }
   .circle.letter{font-size:32px; font-weight:600; color:var(--soft)}
-  .habit.ready .circle{box-shadow:0 0 0 2px var(--bg), 0 0 0 3.5px var(--warm)}
   .name{
-    display:block; width:100%; margin:11px 0 0; padding:0;
+    display:flex; align-items:flex-start; justify-content:center; width:100%; margin:11px 0 0; padding:0;
     min-height:2.5em; background:none; border:0; font-size:13.5px; line-height:1.25; font-weight:600;
     color:var(--text); text-align:center; cursor:pointer;
     overflow-wrap:break-word; word-break:normal; hyphens:manual;
@@ -179,38 +178,32 @@
             <div class="habit" data-id="call">
               <button class="circle" data-act="log">📞</button>
               <button class="name" data-act="open">Call a family member</button>
-              <div class="count"><b>1</b> this week</div>
             </div>
 
             <div class="habit ready" data-id="plant">
               <button class="circle" data-act="log" data-chores="plant">🪴</button>
               <button class="name" data-act="open">Plant care</button>
-              <div class="count"><b>3</b> this week</div>
               <div class="readyline">2 ready</div>
             </div>
 
             <div class="habit" data-id="journal">
               <button class="circle" data-act="log">📓</button>
               <button class="name" data-act="open">Positivity Journal</button>
-              <div class="count"><b>5</b> this week</div>
             </div>
 
             <div class="habit" data-id="read">
               <button class="circle letter" data-act="log">R</button>
               <button class="name" data-act="open">Read</button>
-              <div class="count"><b>6</b> this week</div>
             </div>
 
             <div class="habit" data-id="stretch">
               <button class="circle" data-act="log">🧘</button>
               <button class="name" data-act="open">Stretch</button>
-              <div class="count"><b>4</b> this week</div>
             </div>
 
             <div class="habit ready" data-id="tidy">
               <button class="circle" data-act="log" data-chores="tidy">🧹</button>
               <button class="name" data-act="open">Tidy up</button>
-              <div class="count"><b>9</b> this week</div>
               <div class="readyline">1 ready</div>
             </div>
           </div>
@@ -281,33 +274,27 @@
             <div class="habit" data-id="call">
               <button class="circle" data-act="log">📞</button>
               <button class="name" data-act="open">Call a family member</button>
-              <div class="count"><b>1</b> this week</div>
             </div>
             <div class="habit ready" data-id="plant">
               <button class="circle" data-act="log" data-chores="plant">🪴</button>
               <button class="name" data-act="open">Plant care</button>
-              <div class="count"><b>3</b> this week</div>
               <div class="readyline">2 ready</div>
             </div>
             <div class="habit" data-id="journal">
               <button class="circle" data-act="log">📓</button>
               <button class="name" data-act="open">Positivity Journal</button>
-              <div class="count"><b>5</b> this week</div>
             </div>
             <div class="habit" data-id="read">
               <button class="circle letter" data-act="log">R</button>
               <button class="name" data-act="open">Read</button>
-              <div class="count"><b>6</b> this week</div>
             </div>
             <div class="habit" data-id="stretch">
               <button class="circle" data-act="log">🧘</button>
               <button class="name" data-act="open">Stretch</button>
-              <div class="count"><b>4</b> this week</div>
             </div>
             <div class="habit ready" data-id="tidy">
               <button class="circle" data-act="log" data-chores="tidy">🧹</button>
               <button class="name" data-act="open">Tidy up</button>
-              <div class="count"><b>9</b> this week</div>
               <div class="readyline">1 ready</div>
             </div>
           </div>
@@ -376,33 +363,27 @@
             <div class="habit" data-id="call">
               <button class="circle" data-act="log">📞</button>
               <button class="name" data-act="open">Call a family member</button>
-              <div class="count"><b>1</b> this week</div>
             </div>
             <div class="habit ready" data-id="plant">
               <button class="circle" data-act="log" data-chores="plant">🪴</button>
               <button class="name" data-act="open">Plant care</button>
-              <div class="count"><b>3</b> this week</div>
               <div class="readyline">2 ready</div>
             </div>
             <div class="habit" data-id="journal">
               <button class="circle" data-act="log">📓</button>
               <button class="name" data-act="open">Positivity Journal</button>
-              <div class="count"><b>5</b> this week</div>
             </div>
             <div class="habit" data-id="read">
               <button class="circle letter" data-act="log">R</button>
               <button class="name" data-act="open">Read</button>
-              <div class="count"><b>7</b> this week</div>
             </div>
             <div class="habit" data-id="stretch">
               <button class="circle" data-act="log">🧘</button>
               <button class="name" data-act="open">Stretch</button>
-              <div class="count"><b>4</b> this week</div>
             </div>
             <div class="habit ready" data-id="tidy">
               <button class="circle" data-act="log" data-chores="tidy">🧹</button>
               <button class="name" data-act="open">Tidy up</button>
-              <div class="count"><b>9</b> this week</div>
               <div class="readyline">1 ready</div>
             </div>
           </div>
@@ -438,7 +419,7 @@
   <div class="notes">
     <p><b>Three across, big circles.</b> Each habit is one thumb-sized target, so all six fit on screen without a scroll and nothing gets pushed below the fold. The name sits underneath and wraps onto as many lines as it needs, so "Positivity Journal" always shows in full.</p>
     <p><b>Circle is the fast path; name is the detour.</b> Tapping a circle logs +1 straight away when there are no chores, with an Undo toast. When there are chores it opens a sheet to tick the chore you just did (which also counts for the habit) or log a plain +1. Tapping the name opens the habit page, so the two actions never collide.</p>
-    <p><b>Warm only where something is ready.</b> A thin warm ring and a "2 ready" line mark habits with chores due, and the same warm marks ready chores in the sheet, listed first. Everything else stays cool and calm, with no badges, no red and no nagging words.</p>
+    <p><b>Warm only where something is ready.</b> A small warm "2 ready" line marks habits with chores due, and the same warm marks ready chores in the sheet, listed first. Everything else stays cool and calm, with no badges, no red and no nagging words.</p>
   </div>
 </div>
 
