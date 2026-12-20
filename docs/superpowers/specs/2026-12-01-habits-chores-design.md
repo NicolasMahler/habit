@@ -94,6 +94,8 @@ Every item is either a **Chore** or a **Habit**, chosen when it's created. *(My 
 There are five tabs at the bottom: **Up next · Habits · Chores · Tags · Settings**. *(Owner, 2026-12-03: the All tab was split into Chores and Tags, because a Habits tab with no Chores tab was confusing.)*
 
 ### Up next (opening screen)
+> **Replaced 2026-12-20** by `2026-12-20-habits-only-up-next-design.md` (habits only, with a chore picker). The notes below describe the earlier chore list.
+
 - Date eyebrow, title "Up next". No summary line.
 - **Tag filter chips:** "All" plus each tag that has at least one Up next chore. *(My call: the last filter is remembered.)*
 - Group **"Ready when you are"**: ready chores with a full warm bar and a warm round tick.

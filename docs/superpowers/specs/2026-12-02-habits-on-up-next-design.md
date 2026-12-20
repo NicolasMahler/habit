@@ -1,5 +1,7 @@
 # Habits on Up next — short design
 
+> **Replaced 2026-12-20** by `2026-12-20-habits-only-up-next-design.md`: Up next is now habits only, as a grid.
+
 Approved by the owner, 2026-12-02. Extends `2026-12-01-habits-chores-design.md` §7 "Up next" and "Add/edit sheet".
 
 ## Why
