@@ -1,6 +1,8 @@
 // Habits on Up next: which show, which tags get chips, and each habit's icon.
 // Spec: docs/superpowers/specs/2026-12-02-habits-on-up-next-design.md
 
+import { dayIndex } from './dates.js';
+
 const isUpNextChore = (i) => i.kind === 'chore' && !!i.rhythm && !!i.inUpNext;
 
 // A habit belongs to its own tags and to the tag it counts (linked habits).
@@ -10,6 +12,13 @@ const habitTagIds = (h) => (h.linkTagId ? [...h.tagIds, h.linkTagId] : h.tagIds)
 export const upNextHabits = (items, tagId) => items
   .filter(i => i.kind === 'habit' && (!tagId || habitTagIds(i).includes(tagId)))
   .sort((a, b) => a.name.localeCompare(b.name));
+
+// Logged on now's local calendar day, its own +1 or counted from a chore. Up next hides these
+// until midnight (owner, 2026-12-22).
+export function doneToday(itemId, logs, now) {
+  const today = dayIndex(now);
+  return logs.some(l => l.itemId === itemId && dayIndex(l.at) === today);
+}
 
 // Tags worth a chip on Up next: on an Up next chore, or on any habit.
 export function chipTagIds(items) {

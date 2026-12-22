@@ -6,7 +6,7 @@ import { isReady, linkedChores } from '../core/rhythm.js';
 import { Header, RhythmBar, Tick, Empty, Sheet, todayEyebrow } from './components.js';
 import { useDone } from './all.js';
 import { tapGuard } from '../core/nav.js';
-import { habitIcon } from '../core/habits.js';
+import { habitIcon, doneToday } from '../core/habits.js';
 import { counts } from '../core/counts.js';
 
 // Shared by every chore tick and habit tile: one tap per 400ms (see tapGuard).
@@ -67,7 +67,9 @@ export function UpNextScreen({ nav }) {
   const done = useDone();
   const [picking, setPicking] = useState(null); // habit id
   const now = new Date();
-  const habits = items.filter(i => i.kind === 'habit').sort((a, b) => a.name.localeCompare(b.name));
+  const all = items.filter(i => i.kind === 'habit').sort((a, b) => a.name.localeCompare(b.name));
+  // A habit done today (its own +1 or a chore it counts) leaves until midnight.
+  const habits = all.filter(h => !doneToday(h.id, logs, now));
   const tap = (h) => {
     if (linkedChores(h, items, logs, now).length) setPicking(h.id);
     else if (tickOk()) done(h.id);
@@ -76,7 +78,8 @@ export function UpNextScreen({ nav }) {
 
   return html`<div class="screen">
     <${Header} eyebrow=${todayEyebrow()} title="Up next" />
-    ${!habits.length && html`<${Empty}>No habits yet.<br />Add one in <b>Habits</b> and it'll show up here.<//>`}
+    ${!all.length && html`<${Empty}>No habits yet.<br />Add one in <b>Habits</b> and it'll show up here.<//>`}
+    ${all.length > 0 && !habits.length && html`<${Empty}>That's everything for today.<br />Your habits come back tomorrow.<//>`}
     <div class="hgrid">
       ${habits.map(h => html`<div class="hcell" key=${h.id}>
         <button class="hc" aria-label=${`+1 ${h.name}`} onClick=${() => tap(h)}>${habitIcon(h)}</button>

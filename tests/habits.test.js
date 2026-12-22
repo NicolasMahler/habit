@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { upNextHabits, chipTagIds, habitIcon, firstEmoji } from '../src/core/habits.js';
+import { upNextHabits, chipTagIds, habitIcon, firstEmoji, doneToday } from '../src/core/habits.js';
 
 const chore = (id, tagIds, extra = {}) => ({ id, kind: 'chore', name: id, tagIds, rhythm: { n: 3, unit: 'days' }, inUpNext: true, ...extra });
 const habit = (id, name, tagIds = [], extra = {}) => ({ id, kind: 'habit', name, tagIds, ...extra });
@@ -63,4 +63,14 @@ test('firstEmoji: keycaps count; plain text symbols do not', () => {
 test('habitIcon keeps a letter that would uppercase into two', () => {
   assert.equal(habitIcon({ name: 'ßa' }), 'ß');
   assert.equal(habitIcon({ name: 'ﬁt' }), 'ﬁ');
+});
+
+test('doneToday: a log on the same local day counts, own or fed from a chore', () => {
+  const now = new Date(2026, 11, 22, 9, 0);
+  const at = (d, h) => new Date(2026, 11, d, h).toISOString();
+  assert.equal(doneToday('h', [{ itemId: 'h', at: at(22, 0) }], now), true);
+  assert.equal(doneToday('h', [{ itemId: 'h', at: at(22, 23), fromLogId: 'c1' }], now), true);
+  assert.equal(doneToday('h', [{ itemId: 'h', at: at(21, 23) }], now), false);
+  assert.equal(doneToday('h', [{ itemId: 'other', at: at(22, 8) }], now), false);
+  assert.equal(doneToday('h', [], now), false);
 });
