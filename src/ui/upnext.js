@@ -68,25 +68,30 @@ export function UpNextScreen({ nav }) {
   const [picking, setPicking] = useState(null); // habit id
   const now = new Date();
   const all = items.filter(i => i.kind === 'habit').sort((a, b) => a.name.localeCompare(b.name));
-  // A habit done today (its own +1 or a chore it counts) leaves until midnight.
-  const habits = all.filter(h => !doneToday(h.id, logs, now));
+  // A habit done today (its own +1 or a chore it counts) moves to "Done today" until midnight.
+  const todo = all.filter(h => !doneToday(h.id, logs, now));
+  const doneList = all.filter(h => doneToday(h.id, logs, now));
   const tap = (h) => {
     if (linkedChores(h, items, logs, now).length) setPicking(h.id);
     else if (tickOk()) done(h.id);
   };
   const picked = picking ? items.find(i => i.id === picking) : null;
+  // Done habits can still be tapped: a second time today counts too.
+  const grid = (list, isDone) => html`<div class="hgrid ${isDone ? 'done' : ''}">
+    ${list.map(h => html`<div class="hcell" key=${h.id}>
+      <button class="hc" aria-label=${`+1 ${h.name}`} onClick=${() => tap(h)}>${habitIcon(h)}
+        ${isDone && html`<span class="hdone" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}</button>
+      <button class="hn" onClick=${() => nav.open('habit', h.id)}><b>${h.name}</b>
+        <small><em>${counts(h.id, logs, now).all}</em> all-time</small></button>
+    </div>`)}
+  </div>`;
 
   return html`<div class="screen">
     <${Header} eyebrow=${todayEyebrow()} title="Up next" />
     ${!all.length && html`<${Empty}>No habits yet.<br />Add one in <b>Habits</b> and it'll show up here.<//>`}
-    ${all.length > 0 && !habits.length && html`<${Empty}>That's everything for today.<br />Your habits come back tomorrow.<//>`}
-    <div class="hgrid">
-      ${habits.map(h => html`<div class="hcell" key=${h.id}>
-        <button class="hc" aria-label=${`+1 ${h.name}`} onClick=${() => tap(h)}>${habitIcon(h)}</button>
-        <button class="hn" onClick=${() => nav.open('habit', h.id)}><b>${h.name}</b>
-          <small><em>${counts(h.id, logs, now).all}</em> all-time</small></button>
-      </div>`)}
-    </div>
+    ${all.length > 0 && !todo.length && html`<div class="note" style="margin-top:18px">That's everything for today.</div>`}
+    ${todo.length > 0 && grid(todo, false)}
+    ${doneList.length > 0 && html`<div class="lbl">Done today</div>${grid(doneList, true)}`}
     <${ChorePicker} habit=${picked} onClose=${() => setPicking(null)} />
   </div>`;
 }

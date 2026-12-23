@@ -85,6 +85,12 @@ button { cursor: pointer; }
 .hc { width: 84px; height: 84px; border-radius: 50%; border: 0; padding: 0; background: var(--chip); color: var(--soft);
   display: grid; place-items: center; font-size: 36px; font-weight: 600; line-height: 1; transition: transform .12s; }
 .hc:active { transform: scale(.92); }
+/* Done today: same tiles, quieter, with a small check. Still tappable. */
+.hgrid.done { margin-top: 4px; }
+.hgrid.done .hc { position: relative; background: none; box-shadow: inset 0 0 0 2px var(--chip); opacity: .75; }
+.hdone { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--accent);
+  color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
+.hgrid.done .hn b { color: var(--soft); }
 .hn { background: none; border: 0; padding: 0; margin-top: 10px; width: 100%; display: flex; flex-direction: column; align-items: center; color: var(--text); }
 /* Names wrap rather than cut off; a single long word breaks. */
 .hn b { font-size: 13.5px; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; hyphens: auto; }

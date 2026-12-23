@@ -22,9 +22,11 @@ is logged by picking it from the habit that counts it.
     habit alone. **Cancel** or the backdrop closes it.
   - Otherwise: logs +1 at once, with the undo toast.
 - **Tap the name:** opens the habit's page.
-- **Done for today:** a habit logged on today's local calendar day (its own +1, or a chore it counts)
-  leaves Up next until midnight. Undo brings it back. When every habit is done: "That's everything for
-  today. Your habits come back tomorrow." *(Owner, 2026-12-22.)*
+- **Done today:** a habit logged on today's local calendar day (its own +1, or a chore it counts)
+  moves to a **"Done today"** section under the rest until midnight: same tiles, quieter (outlined
+  circle, a small check). It can still be tapped, and a second time today counts too. Undo moves it
+  back. When every habit is done, a quiet note "That's everything for today." sits above the
+  section. *(Owner, 2026-12-22; "Done today" section 2026-12-23.)*
 - Empty state: "No habits yet. Add one in Habits and it'll show up here."
 
 ## What moved
